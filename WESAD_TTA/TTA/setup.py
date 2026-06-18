@@ -2,7 +2,7 @@
 
 import torch
 
-from TTA.adapt_algorithm import delta, dua, ema_tent, mem_oftta, mi_dynamic_ema_tent, norm, note, oftta, pl, realistic_tta, rotta, sar, shot, t3a, tast, tast_bn, tema, tent
+from TTA.adapt_algorithm import delta, dua, dynamix_ema_oftta as dynamix_ema_oftta_shared, dynamix_ema_oftta_layerwise as dynamix_ema_oftta, ema_tent, mem_oftta, mi_dynamic_ema_tent, norm, note, oftta, pl, realistic_tta, rotta, sar, shot, t3a, tast, tast_bn, tema, tent
 
 
 def setup_source(args, model):
@@ -115,6 +115,34 @@ def setup_oftta(args, model):
     return oftta.OFTTA(args=args, model=model, optimizer=None, steps=args.tta_steps, episodic=args.episodic)
 
 
+def setup_dynamix_ema_oftta(args, model):
+    model = dynamix_ema_oftta.configure_model(model, args)
+    params, _ = dynamix_ema_oftta.collect_params(model)
+    optimizer = torch.optim.Adam(params, lr=args.tent_lr, betas=(0.9, 0.999), weight_decay=0.0) if params else None
+    return dynamix_ema_oftta.DynaMixEMAOFTTA(
+        model,
+        optimizer=optimizer,
+        steps=args.tta_steps,
+        episodic=args.episodic,
+        label_mode=getattr(args, "label_mode", "binary"),
+        args=args,
+    )
+
+
+def setup_dynamix_ema_oftta_shared(args, model):
+    model = dynamix_ema_oftta_shared.configure_model(model, args)
+    params, _ = dynamix_ema_oftta_shared.collect_params(model)
+    optimizer = torch.optim.Adam(params, lr=args.tent_lr, betas=(0.9, 0.999), weight_decay=0.0) if params else None
+    return dynamix_ema_oftta_shared.DynaMixEMAOFTTA(
+        model,
+        optimizer=optimizer,
+        steps=args.tta_steps,
+        episodic=args.episodic,
+        label_mode=getattr(args, "label_mode", "binary"),
+        args=args,
+    )
+
+
 def setup_mem_oftta(args, model):
     model = mem_oftta.configure_model(model)
     return mem_oftta.MemOFTTA(args=args, model=model, optimizer=None, steps=args.tta_steps, episodic=args.episodic)
@@ -166,6 +194,10 @@ def get_adaptation(args, base_model):
         return setup_t3a(args, base_model)
     if args.adaption == "oftta":
         return setup_oftta(args, base_model)
+    if args.adaption == "dynamix_ema_oftta":
+        return setup_dynamix_ema_oftta(args, base_model)
+    if args.adaption == "dynamix_ema_oftta_shared":
+        return setup_dynamix_ema_oftta_shared(args, base_model)
     if args.adaption == "mem_oftta":
         return setup_mem_oftta(args, base_model)
     if args.adaption == "tast":

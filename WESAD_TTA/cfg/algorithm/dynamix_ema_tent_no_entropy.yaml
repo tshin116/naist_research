@@ -1,0 +1,38 @@
+# DynaMix EMA-Tent without Tent-style entropy minimization.
+#
+# This ablation keeps the DynaMix BN-statistics behavior:
+#   source BN stats + target EMA BN stats + current batch BN stats
+#   dynamic source/EMA/batch mixture weights
+#   fixed EMA update
+#
+# It disables only the Tent component:
+#   entropy minimization update of BN affine parameters gamma/beta
+#
+# Therefore this setting tests whether DynaMix EMA-Tent's benefit comes from
+# dynamic BN statistics or from Tent's entropy-minimization optimization.
+adaption: mi_dynamic_ema_tent
+tent_lr: 0.0001
+tent_steps: 1
+episodic: false
+
+ema_tent_source_weight: 0.2
+ema_tent_ema_weight: 0.5
+ema_tent_batch_weight: 0.3
+ema_momentum: 0.80
+
+mi_gate: false
+gate_aware_ema: false
+dynamic_mixture_weights: true
+gate_threshold: 0.2
+mi_loss_gate: true
+mi_probe_batch_weight: 0.0
+mi_gate_eps: 1.0e-12
+
+mi_gate_power: 1.0
+mi_min_gate: 0.0
+
+w_batch_max: 0.3
+rho_k: 128
+
+# Disable Tent-style entropy minimization. BN affine parameters are not updated.
+entropy_update: false

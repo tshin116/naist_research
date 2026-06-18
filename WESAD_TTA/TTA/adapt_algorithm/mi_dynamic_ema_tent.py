@@ -111,6 +111,7 @@ class MIDynamicEMATent(nn.Module):
         self.mi_gate_power = float(getattr(args, "mi_gate_power", 1.0))
         self.mi_min_gate = float(getattr(args, "mi_min_gate", 0.0))
         self.loss_gate = getattr(args, "mi_loss_gate", True)
+        self.entropy_update = bool(getattr(args, "entropy_update", True))
         self.probe_batch_weight = getattr(args, "mi_probe_batch_weight", 0.0)
         self.w_batch_max = getattr(args, "w_batch_max", getattr(args, "ema_tent_batch_weight", 0.3))
         self.rho_k = float(getattr(args, "rho_k", 512.0))
@@ -226,7 +227,7 @@ def forward_and_adapt(x, wrapper):
     class_logits = logits_to_class_logits(outputs, wrapper.label_mode)
     entropy_values = entropy_from_logits(outputs, label_mode=wrapper.label_mode)
     entropy_loss = entropy_values.mean()
-    should_update = gate >= wrapper.gate_threshold
+    should_update = wrapper.entropy_update and gate >= wrapper.gate_threshold
     if should_update:
         loss = entropy_loss * gate if wrapper.loss_gate else entropy_loss
         loss.backward()
@@ -252,6 +253,7 @@ def forward_and_adapt(x, wrapper):
         "n_eff": float(wrapper.n_eff),
         "alpha": float(alpha),
         "entropy_updated": int(should_update),
+        "entropy_update_enabled": int(wrapper.entropy_update),
         "loss_entropy": float(entropy_loss.detach().item()),
         "gate_threshold": float(wrapper.gate_threshold),
         "gate_aware_ema": int(wrapper.gate_aware_ema),

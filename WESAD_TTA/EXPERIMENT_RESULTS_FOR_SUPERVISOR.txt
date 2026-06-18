@@ -1,0 +1,54 @@
+TTA Experiment Results for Supervisor
+=====================================
+
+These are the final combined comparisons produced on 2026-06-18. Each result
+directory contains all 14 methods in one CSV, Markdown table, and set of plots.
+
+Compared methods
+----------------
+Source, Norm, Tent, OFTTA, T3A, DynaMixBN (DynaMixNoEntropy),
+DynaMix EMA-Tent, DynaMix EMA-OFTTA shared-weight version,
+DynaMix EMA-OFTTA layer-wise EDTN-prior version, TEMA, DUA, RoTTA, NOTE, DELTA.
+
+1. WESAD (3-class)
+------------------
+Repository-relative path:
+WESAD_TTA/logs/wesad/compare_source_tent_oftta/260618_161219_WESAD3class_AllMethods_TwoDynaMixOFTTA/
+
+Local absolute path:
+/home/shinsaku-t/work/naist_reserch/WESAD_TTA/logs/wesad/compare_source_tent_oftta/260618_161219_WESAD3class_AllMethods_TwoDynaMixOFTTA/
+
+2. CASE (arousal, binary)
+-------------------------
+Repository-relative path:
+WESAD_TTA/logs/case/compare_source_tent_oftta/260618_161441_CASE_arousal_AllMethods_TwoDynaMixOFTTA/
+
+Local absolute path:
+/home/shinsaku-t/work/naist_reserch/WESAD_TTA/logs/case/compare_source_tent_oftta/260618_161441_CASE_arousal_AllMethods_TwoDynaMixOFTTA/
+
+3. EmoWear (arousal, binary)
+----------------------------
+Repository-relative path:
+WESAD_TTA/logs/emowear/compare_source_tent_oftta/260618_161519_EmoWear_arousal_AllMethods_TwoDynaMixOFTTA/
+
+Local absolute path:
+/home/shinsaku-t/work/naist_reserch/WESAD_TTA/logs/emowear/compare_source_tent_oftta/260618_161519_EmoWear_arousal_AllMethods_TwoDynaMixOFTTA/
+
+Files to read in each directory
+-------------------------------
+source_tent_oftta_comparison.md   Human-readable subject and average table
+source_tent_oftta_comparison.csv  Complete numeric results
+source_tent_oftta_average.png     Average comparison plot
+source_tent_oftta_macro_f1.png    Subject-level Macro-F1 plot
+source_tent_oftta_accuracy.png    Subject-level accuracy plot
+config.yaml                       Dataset, methods, and evaluation settings
+tta_stream_summary.csv            Stream-level metrics
+ema_tent_batch_diagnostics.csv    Batch-level DynaMix diagnostics
+
+Implementation mapping
+----------------------
+DynaMixEMAOFTTAShared:
+WESAD_TTA/TTA/adapt_algorithm/dynamix_ema_oftta.py
+
+DynaMixEMAOFTTA:
+WESAD_TTA/TTA/adapt_algorithm/dynamix_ema_oftta_layerwise.py
