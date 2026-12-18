@@ -4,14 +4,20 @@
 
 - Remote: `https://github.com/tshin116/naist_research.git`
 - Working branch: `ema-tent-gate-diagnostics`
+- Local migration snapshot: `c5e9c95 Preserve TTA research code and migration instructions`
+- The snapshot patch `migration_commit_c5e9c95.patch` is inside the Drive
+  archive. Apply it after cloning if this commit is not yet present remotely.
 - This repository stores source code, configuration, documentation, and small
   reproducibility metadata. Large generated artifacts are excluded from Git.
 
 ## Google Drive archive
 
 - File: `naist_research_non_dataset_migration_20261218.zip`
-- SHA-256: `ebe8dcefb6a370dcc31d032643803954766fcfca0838344d2911946a4b5aae8c`
-- Archive size: 594 MB
+- SHA-256: see the sidecar file
+  `naist_research_non_dataset_migration_20261218.zip.sha256` distributed with
+  the archive.
+- Archive size: approximately 605 MB; verify the downloaded size and SHA-256
+  sidecar before extraction.
 - Integrity check: `unzip -tq naist_research_non_dataset_migration_20261218.zip`
 
 The archive contains non-dataset workspace artifacts, including experiment logs,

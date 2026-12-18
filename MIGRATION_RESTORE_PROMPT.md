@@ -13,6 +13,13 @@
    - CASE: `Personalized_Affective_Computing/archives/Case/`
    - 必要ならEmoWearの既存dataset configが指すパス
 
+移行スナップショット `c5e9c95` がGitHub clone内に存在しない場合は、ZIPに同梱した
+`migration_commit_c5e9c95.patch` を、移行元ブランチの基点へ次で適用する。
+
+```bash
+git am migration_commit_c5e9c95.patch
+```
+
 復元後、次を実行して状態を確認してください。
 
 ```bash
