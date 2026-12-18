@@ -100,3 +100,5 @@ ml_training/checkpoints/
 ml_training/labelstudio_data/media/
 M1GP/dataset/
 naist_research_non_dataset_migration_*.zip
+naist_research_non_dataset_migration_*.zip.sha256
+migration_root_snapshot.patch
