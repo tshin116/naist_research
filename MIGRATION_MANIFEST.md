@@ -4,8 +4,8 @@
 
 - Remote: `https://github.com/tshin116/naist_research.git`
 - Working branch: `ema-tent-gate-diagnostics`
-- Local migration snapshot: `caed54b Document migration snapshot recovery`
-- The snapshot patch `migration_snapshot_caed54b.patch` is inside the Drive
+- Local migration snapshot: see the Git log in the restored workspace.
+- The snapshot patch `migration_root_snapshot.patch` is inside the Drive
   archive. Apply it after cloning if this commit is not yet present remotely.
 - This repository stores source code, configuration, documentation, and small
   reproducibility metadata. Large generated artifacts are excluded from Git.
