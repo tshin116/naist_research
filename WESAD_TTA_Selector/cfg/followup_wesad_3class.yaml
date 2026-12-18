@@ -1,0 +1,22 @@
+# Follow-up experiments keep the formal selector setting fixed.
+batch_size: 64
+seed: 42
+device: auto
+online_inner_lr: 0.0001
+online_selection_fraction: 0.5
+selector_hidden_dim: 32
+selector_epochs: 30
+selector_lr: 0.001
+selector_support_size: 32
+selector_query_size: 32
+selector_query_gap: 0
+selector_history_size: 256
+selector_scale_floor: 0.001
+selector_balance_weight: 0.1
+selector_inner_lr: 0.0001
+
+# Existing DynaMixBN base mixture and EMA update convention.
+mix_source_weight: 0.2
+mix_ema_weight: 0.5
+mix_current_weight: 0.3
+mix_ema_momentum: 0.8

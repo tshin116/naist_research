@@ -1,0 +1,13 @@
+{
+  "android_source_checkpoint": "ml_training/checkpoints/best_model.pth",
+  "checkpoint_type": "single participant-split source model",
+  "epoch": 8,
+  "train_participants": ["shinsaku", "marko", "yamashita", "takaki", "jian"],
+  "validation_participants": ["tanigaki"],
+  "test_participants": ["hida"],
+  "normalization_source": "embedded checkpoint normalization",
+  "strict_loso_checkpoints": "ml_training/outputs/strict_loso/source_model_<participant>.pth",
+  "strict_loso_relation": "Each strict-LOSO checkpoint is trained on the other six participants and is not a single deployable universal checkpoint.",
+  "oftta_evaluation_checkpoints": "Strict-LOSO checkpoints were used for the game-order OFTTA experiments; they are different from best_model.pth.",
+  "deployment_note": "best_model.pth is the authoritative single model for the original hida split only. A production universal model requires a separately trained all-source checkpoint and its own train-only normalization."
+}

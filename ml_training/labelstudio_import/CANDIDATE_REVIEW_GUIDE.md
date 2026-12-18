@@ -1,0 +1,1 @@
+Import candidate_review_tasks.json with candidate_review_config.xml. For each task inspect the original shaded label and waveform, choose keep/relabel/exclude, edit the label span if relabel, then submit. Do not edit the original CSV directly.

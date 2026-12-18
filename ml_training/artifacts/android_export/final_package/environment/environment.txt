@@ -1,0 +1,8 @@
+Training Python: 3.11.0rc1
+Training PyTorch: 2.11.0+cu128
+Training CUDA: 12.8
+Export Python: 3.11.0rc1
+Export PyTorch: 2.12.0+cu130
+ExecuTorch: 1.3.1
+Backend: XNNPACK
+flatc: 1.12.0

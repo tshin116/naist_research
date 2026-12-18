@@ -1,0 +1,13 @@
+adaption: minimal_current_affine_probe
+probe_affine_update_mode: gamma_beta
+tent_lr: 0.002
+tent_steps: 1
+probe_update_steps: 1
+episodic: false
+disable_dropout: true
+gate_type: diversity
+mi_gate: false
+dynamic_mixture_weights: true
+rho_k: 128
+ema_momentum: 0.8
+gate_aware_ema: false

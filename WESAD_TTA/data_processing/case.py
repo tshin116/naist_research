@@ -114,14 +114,27 @@ def _lowpass_filter(values, cutoff=10, sampling_rate=1000, order=3):
     return scipy.signal.lfilter(b, a, values)
 
 
-def _filter_resample_normalize(values, original_rate=1000, target_rate=50):
+def _filter_resample(values, original_rate=1000, target_rate=50):
     values = scipy.stats.mstats.winsorize(values, limits=[0.03, 0.03])
     if original_rate / 2 > 10:
         values = _lowpass_filter(values, cutoff=10, sampling_rate=original_rate)
     step = int(original_rate / target_rate)
-    values = np.asarray(values)[::step].reshape(-1, 1)
+    return np.asarray(values)[::step]
+
+
+def _filter_resample_normalize(values, original_rate=1000, target_rate=50):
+    values = _filter_resample(values, original_rate=original_rate, target_rate=target_rate).reshape(-1, 1)
     scaler = MinMaxScaler()
     return scaler.fit_transform(values).reshape(-1)
+
+
+def _normalize_windows_initial(x_data, calibration_windows):
+    calibration_windows = int(max(1, min(calibration_windows, len(x_data))))
+    scaler = MinMaxScaler()
+    calibration = x_data[:calibration_windows].reshape(-1, x_data.shape[-1])
+    scaler.fit(calibration)
+    flat = x_data.reshape(-1, x_data.shape[-1])
+    return scaler.transform(flat).astype(np.float32).reshape(x_data.shape)
 
 
 def processed_subject_path(args, subject_id):
@@ -174,15 +187,23 @@ def preprocess_subject(args, subject_id):
     label_values = annotation_df[LABEL_COLUMNS[label_type]].to_numpy(dtype=np.float32)
     personalized_threshold = float(np.mean(label_values))
 
+    normalization_scope = getattr(args, "normalization_scope", "full_recording")
     signals = []
     for column in SIGNAL_COLUMNS:
-        signals.append(
-            _filter_resample_normalize(
-                physiological_df[column].to_numpy(dtype=np.float32),
+        raw_values = physiological_df[column].to_numpy(dtype=np.float32)
+        if normalization_scope == "initial_windows":
+            signal = _filter_resample(
+                raw_values,
                 original_rate=1000,
                 target_rate=args.sampling_rate,
             )
-        )
+        else:
+            signal = _filter_resample_normalize(
+                raw_values,
+                original_rate=1000,
+                target_rate=args.sampling_rate,
+            )
+        signals.append(signal)
 
     min_length = min(len(signal) for signal in signals)
     signals = [signal[:min_length] for signal in signals]
@@ -205,7 +226,13 @@ def preprocess_subject(args, subject_id):
 
     if not x_data:
         raise ValueError(f"No CASE windows created for subject {subject_id}")
-    return {"X": np.asarray(x_data, dtype=np.float32), "y": np.asarray(y_data, dtype=np.int64)}
+    x_data = np.asarray(x_data, dtype=np.float32)
+    if normalization_scope == "initial_windows":
+        x_data = _normalize_windows_initial(
+            x_data,
+            getattr(args, "calibration_windows", args.batch_size),
+        )
+    return {"X": x_data, "y": np.asarray(y_data, dtype=np.int64)}
 
 
 def load_or_preprocess_subject(args, subject_id):

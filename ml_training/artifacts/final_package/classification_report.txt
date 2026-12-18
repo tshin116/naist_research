@@ -1,0 +1,10 @@
+              precision    recall  f1-score   support
+
+       still       0.93      0.81      0.87      1027
+        cast       0.70      0.84      0.76       222
+        reel       0.98      0.86      0.92       357
+        pull       0.48      0.75      0.59       220
+
+    accuracy                           0.82      1826
+   macro avg       0.77      0.82      0.78      1826
+weighted avg       0.86      0.82      0.83      1826

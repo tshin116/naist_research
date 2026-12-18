@@ -1,0 +1,54 @@
+{
+  "split_strategy": "participant",
+  "train_participants": [
+    "shinsaku",
+    "marko",
+    "yamashita",
+    "takaki",
+    "jian"
+  ],
+  "validation_participants": [
+    "tanigaki"
+  ],
+  "test_participants": [
+    "hida"
+  ],
+  "train_sessions": [
+    "session_20260709_185312",
+    "session_20260709_195137",
+    "session_20260709_195858",
+    "session_20260709_201233",
+    "session_20260710_154638"
+  ],
+  "validation_sessions": [
+    "session_20260709_163419"
+  ],
+  "test_sessions": [
+    "session_20260709_200552"
+  ],
+  "window_counts": {
+    "train": 7110,
+    "validation": 1709,
+    "test": 1355
+  },
+  "class_distribution": {
+    "train": {
+      "still": 3574,
+      "cast": 1024,
+      "reel": 1564,
+      "pull": 948
+    },
+    "validation": {
+      "still": 991,
+      "cast": 203,
+      "reel": 312,
+      "pull": 203
+    },
+    "test": {
+      "still": 630,
+      "cast": 207,
+      "reel": 313,
+      "pull": 205
+    }
+  }
+}

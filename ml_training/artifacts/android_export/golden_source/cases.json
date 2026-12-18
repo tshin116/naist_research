@@ -1,0 +1,177 @@
+[
+  {
+    "case_id": 1,
+    "name": "still_high_confidence",
+    "metadata": {
+      "participant": "hida",
+      "session": "session_20260709_200552",
+      "source_file": "collection_hida_session_20260709_200552.csv",
+      "start_timestamp": 16356.805185458928,
+      "end_timestamp": 16357.788518792247,
+      "label": "still",
+      "label_id": 0,
+      "label_purity": 0.8833333333333333
+    },
+    "true_label": "still",
+    "predicted_label": "still",
+    "predicted_label_id": 0,
+    "confidence": 0.96692955493927,
+    "valid": true,
+    "invalid_reason": null,
+    "file": "case_001.npz"
+  },
+  {
+    "case_id": 2,
+    "name": "cast_high_confidence",
+    "metadata": {
+      "participant": "hida",
+      "session": "session_20260709_200552",
+      "source_file": "collection_hida_session_20260709_200552.csv",
+      "start_timestamp": 16398.205185458326,
+      "end_timestamp": 16399.188518791645,
+      "label": "cast",
+      "label_id": 1,
+      "label_purity": 0.9333333333333333
+    },
+    "true_label": "cast",
+    "predicted_label": "cast",
+    "predicted_label_id": 1,
+    "confidence": 0.9565273523330688,
+    "valid": true,
+    "invalid_reason": null,
+    "file": "case_002.npz"
+  },
+  {
+    "case_id": 3,
+    "name": "reel_high_confidence",
+    "metadata": {
+      "participant": "hida",
+      "session": "session_20260709_200552",
+      "source_file": "collection_hida_session_20260709_200552.csv",
+      "start_timestamp": 16505.605185456763,
+      "end_timestamp": 16506.588518790082,
+      "label": "reel",
+      "label_id": 2,
+      "label_purity": 1.0
+    },
+    "true_label": "reel",
+    "predicted_label": "reel",
+    "predicted_label_id": 2,
+    "confidence": 0.9128097295761108,
+    "valid": true,
+    "invalid_reason": null,
+    "file": "case_003.npz"
+  },
+  {
+    "case_id": 4,
+    "name": "pull_high_confidence",
+    "metadata": {
+      "participant": "hida",
+      "session": "session_20260709_200552",
+      "source_file": "collection_hida_session_20260709_200552.csv",
+      "start_timestamp": 16587.205185455576,
+      "end_timestamp": 16588.188518788895,
+      "label": "pull",
+      "label_id": 3,
+      "label_purity": 1.0
+    },
+    "true_label": "pull",
+    "predicted_label": "pull",
+    "predicted_label_id": 3,
+    "confidence": 0.9330358505249023,
+    "valid": true,
+    "invalid_reason": null,
+    "file": "case_004.npz"
+  },
+  {
+    "case_id": 5,
+    "name": "low_confidence",
+    "metadata": {
+      "participant": "hida",
+      "session": "session_20260709_200552",
+      "source_file": "collection_hida_session_20260709_200552.csv",
+      "start_timestamp": 16363.505185458831,
+      "end_timestamp": 16364.48851879215,
+      "label": "still",
+      "label_id": 0,
+      "label_purity": 1.0
+    },
+    "true_label": "still",
+    "predicted_label": "still",
+    "predicted_label_id": 0,
+    "confidence": 0.4908985495567322,
+    "valid": true,
+    "invalid_reason": null,
+    "file": "case_005.npz"
+  },
+  {
+    "case_id": 6,
+    "name": "misclassified",
+    "metadata": {
+      "participant": "hida",
+      "session": "session_20260709_200552",
+      "source_file": "collection_hida_session_20260709_200552.csv",
+      "start_timestamp": 16359.705185458886,
+      "end_timestamp": 16360.688518792205,
+      "label": "still",
+      "label_id": 0,
+      "label_purity": 1.0
+    },
+    "true_label": "still",
+    "predicted_label": "pull",
+    "predicted_label_id": 3,
+    "confidence": 0.8637186884880066,
+    "valid": true,
+    "invalid_reason": null,
+    "file": "case_006.npz"
+  },
+  {
+    "case_id": 7,
+    "name": "near_transition",
+    "metadata": {
+      "participant": "hida",
+      "session": "session_20260709_200552",
+      "source_file": "collection_hida_session_20260709_200552.csv",
+      "start_timestamp": 16356.805185458928,
+      "end_timestamp": 16357.788518792247,
+      "label": "still",
+      "label_id": 0,
+      "label_purity": 0.8833333333333333
+    },
+    "true_label": "still",
+    "predicted_label": "still",
+    "predicted_label_id": 0,
+    "confidence": 0.96692955493927,
+    "valid": true,
+    "invalid_reason": null,
+    "file": "case_007.npz"
+  },
+  {
+    "case_id": 8,
+    "name": "timestamp_jitter",
+    "metadata": {
+      "participant": "hida",
+      "session": "session_20260709_200552",
+      "source_file": "collection_hida_session_20260709_200552.csv",
+      "start_timestamp": 16356.805185458928,
+      "end_timestamp": 16357.788518792247,
+      "label": "still",
+      "label_id": 0,
+      "label_purity": 0.8833333333333333
+    },
+    "true_label": "still",
+    "predicted_label": "still",
+    "predicted_label_id": 0,
+    "confidence": 0.96692955493927,
+    "valid": true,
+    "invalid_reason": null,
+    "file": "case_008.npz"
+  },
+  {
+    "case_id": "gap_invalid",
+    "name": "large_gap_invalid",
+    "valid": false,
+    "invalid_reason": "gap_seconds=2.400269 >= 0.5",
+    "file": "case_gap_invalid.npz"
+  }
+]

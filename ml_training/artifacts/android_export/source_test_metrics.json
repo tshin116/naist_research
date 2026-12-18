@@ -1,0 +1,39 @@
+{
+  "metrics": {
+    "accuracy": 0.8187294633077765,
+    "balanced_accuracy": 0.817926724218608,
+    "macro_precision": 0.771448638236073,
+    "macro_recall": 0.817926724218608,
+    "macro_f1": 0.7836570171914461,
+    "weighted_f1": 0.8300247729111353,
+    "per_class": {
+      "still": {
+        "precision": 0.9276974416017798,
+        "recall": 0.8120740019474196,
+        "f1": 0.8660436137071651,
+        "support": 1027
+      },
+      "cast": {
+        "precision": 0.6977611940298507,
+        "recall": 0.8423423423423423,
+        "f1": 0.763265306122449,
+        "support": 222
+      },
+      "reel": {
+        "precision": 0.9777777777777777,
+        "recall": 0.8627450980392157,
+        "f1": 0.9166666666666666,
+        "support": 357
+      },
+      "pull": {
+        "precision": 0.48255813953488375,
+        "recall": 0.7545454545454545,
+        "f1": 0.5886524822695035,
+        "support": 220
+      }
+    }
+  },
+  "checkpoint": "ml_training/checkpoints/best_model.pth",
+  "test_participant": "hida",
+  "test_windows": 1826
+}

@@ -1,0 +1,104 @@
+{
+  "target": "hida_game_order",
+  "source_checkpoint": "strict_loso/source_model_hida.pth",
+  "batch_size_64_existing": "non_overlapping_64",
+  "rows": [
+    {
+      "condition": "rolling_1",
+      "batch_size": 1,
+      "windows_evaluated": 952,
+      "accuracy": 0.5336134453781513,
+      "macro_f1": 0.4974336065876471,
+      "pull_recall": 0.6440677966101694,
+      "pull_f1": 0.5205479452054794,
+      "warmup_ms": 0,
+      "theoretical_output_delay_ms": 0,
+      "future_windows_used": false
+    },
+    {
+      "condition": "rolling_4",
+      "batch_size": 4,
+      "windows_evaluated": 949,
+      "accuracy": 0.5447839831401475,
+      "macro_f1": 0.51355612925043,
+      "pull_recall": 0.7627118644067796,
+      "pull_f1": 0.4931506849315068,
+      "warmup_ms": 300,
+      "theoretical_output_delay_ms": 0,
+      "future_windows_used": false
+    },
+    {
+      "condition": "rolling_8",
+      "batch_size": 8,
+      "windows_evaluated": 945,
+      "accuracy": 0.5788359788359788,
+      "macro_f1": 0.5532558836237562,
+      "pull_recall": 0.7372881355932204,
+      "pull_f1": 0.49291784702549574,
+      "warmup_ms": 700,
+      "theoretical_output_delay_ms": 0,
+      "future_windows_used": false
+    },
+    {
+      "condition": "rolling_16",
+      "batch_size": 16,
+      "windows_evaluated": 937,
+      "accuracy": 0.688367129135539,
+      "macro_f1": 0.65744450312115,
+      "pull_recall": 0.7796610169491526,
+      "pull_f1": 0.5125348189415042,
+      "warmup_ms": 1500,
+      "theoretical_output_delay_ms": 0,
+      "future_windows_used": false
+    },
+    {
+      "condition": "rolling_32",
+      "batch_size": 32,
+      "windows_evaluated": 921,
+      "accuracy": 0.7328990228013029,
+      "macro_f1": 0.707971583922487,
+      "pull_recall": 0.9915254237288136,
+      "pull_f1": 0.6109660574412533,
+      "warmup_ms": 3100,
+      "theoretical_output_delay_ms": 0,
+      "future_windows_used": false
+    },
+    {
+      "condition": "rolling_64",
+      "batch_size": 64,
+      "windows_evaluated": 889,
+      "accuracy": 0.8301462317210349,
+      "macro_f1": 0.8190378464118997,
+      "pull_recall": 1.0,
+      "pull_f1": 0.6685552407932012,
+      "warmup_ms": 6300,
+      "theoretical_output_delay_ms": 0,
+      "future_windows_used": false
+    },
+    {
+      "condition": "non_overlapping_32",
+      "batch_size": 32,
+      "windows_evaluated": 952,
+      "accuracy": 0.7048319327731093,
+      "macro_f1": 0.6557911087755292,
+      "pull_recall": 0.788135593220339,
+      "pull_f1": 0.5740740740740741,
+      "warmup_ms": 3200,
+      "theoretical_output_delay_ms": 3100,
+      "future_windows_used": true
+    },
+    {
+      "condition": "non_overlapping_64",
+      "batch_size": 64,
+      "windows_evaluated": 952,
+      "accuracy": 0.8046218487394958,
+      "macro_f1": 0.7748953966647395,
+      "pull_recall": 0.9745762711864406,
+      "pull_f1": 0.6666666666666666,
+      "warmup_ms": 6400,
+      "theoretical_output_delay_ms": 6300,
+      "future_windows_used": true
+    }
+  ],
+  "warning": "rolling implementation is causal but repeatedly updates supports for overlapping buffers; its behavior is measured here, not assumed equivalent to batch-64."
+}

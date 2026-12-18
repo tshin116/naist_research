@@ -1,0 +1,110 @@
+{
+  "checkpoint_normalization": {
+    "mean": [
+      7.559764862060547,
+      -2.6054792404174805,
+      4.171004772186279,
+      0.1474553495645523,
+      -0.14705389738082886,
+      -0.04000348970293999
+    ],
+    "std": [
+      14.195009231567383,
+      12.327993392944336,
+      9.861739158630371,
+      1.9368959665298462,
+      1.5678074359893799,
+      3.3605403900146484
+    ],
+    "test_accuracy": 0.8187294633077765,
+    "test_macro_f1": 0.7836570171914461,
+    "test_windows": 1826
+  },
+  "external_json_normalization": {
+    "mean": [
+      7.861085891723633,
+      -3.1752243041992188,
+      3.97491717338562,
+      0.16392408311367035,
+      -0.16013379395008087,
+      -0.050241436809301376
+    ],
+    "std": [
+      15.240983009338379,
+      13.273199081420898,
+      10.134417533874512,
+      2.05373477935791,
+      1.6789122819900513,
+      3.676107168197632
+    ],
+    "test_accuracy": 0.8143483023001096,
+    "test_macro_f1": 0.7844436823126321,
+    "test_windows": 1826
+  },
+  "authoritative_source": "checkpoint",
+  "reason": "The checkpoint embeds the train-only normalization used by its recorded 5-participant training split. Reconstructing that split gives exactly 1,826 hida test windows and reproduces the saved test accuracy/macro-F1 only with checkpoint normalization. The external JSON was overwritten by a later quality-filtered preprocessing run and belongs to a different train split.",
+  "checkpoint_epoch": 8,
+  "checkpoint_split_manifest": {
+    "split_strategy": "participant",
+    "train_participants": [
+      "shinsaku",
+      "marko",
+      "yamashita",
+      "takaki",
+      "jian"
+    ],
+    "validation_participants": [
+      "tanigaki"
+    ],
+    "test_participants": [
+      "hida"
+    ],
+    "train_sessions": [
+      "session_20260709_185312",
+      "session_20260709_195137",
+      "session_20260709_195858",
+      "session_20260709_201233",
+      "session_20260710_154638"
+    ],
+    "validation_sessions": [
+      "session_20260709_163419"
+    ],
+    "test_sessions": [
+      "session_20260709_200552"
+    ],
+    "window_counts": {
+      "train": 9178,
+      "validation": 1848,
+      "test": 1826
+    },
+    "class_distribution": {
+      "train": {
+        "still": 5199,
+        "cast": 1098,
+        "reel": 1787,
+        "pull": 1094
+      },
+      "validation": {
+        "still": 1056,
+        "cast": 218,
+        "reel": 356,
+        "pull": 218
+      },
+      "test": {
+        "still": 1027,
+        "cast": 222,
+        "reel": 357,
+        "pull": 220
+      }
+    }
+  },
+  "reconstructed_source_files": [
+    "collection_hida_session_20260709_200552.csv",
+    "collection_jian_session_20260709_195137.csv",
+    "collection_marko_session_20260709_195858.csv",
+    "collection_shinsaku_session_20260710_154638.csv",
+    "collection_takaki_session_20260709_185312.csv",
+    "collection_tanigaki_session_20260709_163419.csv",
+    "collection_yamashita_session_20260709_201233.csv"
+  ]
+}

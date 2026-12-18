@@ -83,3 +83,20 @@ Personalized_Affective_Computing/
 # Local share bundles.
 WESAD_TTA_share_*.tar.gz
 WESAD_TTA_share_*.zip
+
+# Migration policy: reproducible source belongs in Git; learned states and
+# generated experiment artifacts are transferred through the Drive bundle.
+.venv_executorch/
+.venv_labelstudio/
+WESAD_TTA/logs/
+WESAD_TTA/ckpt*/
+WESAD_TTA_Selector/logs/
+WESAD_TTA_Selector/checkpoints/
+WellComp_CASE_TTA_Selector/logs/
+WellComp_CASE_TTA_Selector/checkpoints/
+ml_training/data/
+ml_training/outputs/
+ml_training/checkpoints/
+ml_training/labelstudio_data/media/
+M1GP/dataset/
+naist_research_non_dataset_migration_*.zip

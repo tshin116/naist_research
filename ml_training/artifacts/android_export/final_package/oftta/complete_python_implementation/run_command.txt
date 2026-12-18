@@ -1,0 +1,1 @@
+MPLCONFIGDIR=/tmp/mpl /home/shinsaku-t/work/naist_reserch/.venv/bin/python -u ml_training/scripts/evaluate_oftta_loso.py --strict-loso

@@ -1,0 +1,37 @@
+data:
+  raw_dir: ../../M1GP/dataset
+  timestamp_column: sensorTimestampNanos
+  timestamp_unit: ns
+  label_column: label
+  participant_column: participantName
+  session_column: sessionId
+  channel_columns: {acc_x: accX, acc_y: accY, acc_z: accZ, gyro_x: gyroX, gyro_y: gyroY, gyro_z: gyroZ}
+  target_sampling_rate: 60
+  maximum_interpolation_gap_seconds: 0.5
+  label_aliases: {rest: still, idle: still, none: ignore, other: ignore, unknown: ignore}
+  excluded_labels: [too_wild]
+  quality_filter:
+    exclude_first_label_segment_per_session: true
+    first_segment_labels: [still, cast, reel, pull]
+    manual_exclusions:
+      - {participant: tanigaki, start_seconds: 385.855694, end_seconds: 386.235808, reason: high_motion_still}
+      - {participant: tanigaki, start_seconds: 371.494249, end_seconds: 373.534448, reason: high_motion_still}
+      - {participant: takaki, start_seconds: 393.881829, end_seconds: 395.882062, reason: high_motion_still}
+      - {participant: jian, start_seconds: 355.954869, end_seconds: 357.975145, reason: high_motion_still}
+      - {participant: hida, start_seconds: 357.266882, end_seconds: 359.247124, reason: high_motion_still}
+window: {window_seconds: 1.0, window_samples: 60, stride_seconds: 0.1, stride_samples: 6, label_purity_threshold: 0.8}
+split: {train_ratio: 0.7142857, validation_ratio: 0.1428571, test_ratio: 0.1428571, strategy: participant, temporal_gap_seconds: 1.0}
+model: {input_channels: 6, num_classes: 4, dropout: 0.3}
+training:
+  batch_size: 64
+  num_workers: 0
+  max_epochs: 100
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  early_stopping_patience: 10
+  use_class_weights: true
+  use_weighted_sampler: false
+  mixed_precision: true
+  gradient_clipping: 1.0
+  random_seed: 42
+  deterministic: false

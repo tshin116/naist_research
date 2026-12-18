@@ -213,7 +213,13 @@ def preprocess_subject(args, subject_id):
 
     scaler = StandardScaler()
     flat = x_data.reshape(-1, x_data.shape[-1])
-    scaled = scaler.fit_transform(flat).astype(np.float32)
+    if getattr(args, "normalization_scope", "full_recording") == "initial_windows":
+        calibration_windows = int(max(1, min(getattr(args, "calibration_windows", args.batch_size), len(x_data))))
+        calibration = x_data[:calibration_windows].reshape(-1, x_data.shape[-1])
+        scaler.fit(calibration)
+        scaled = scaler.transform(flat).astype(np.float32)
+    else:
+        scaled = scaler.fit_transform(flat).astype(np.float32)
     x_data = scaled.reshape(x_data.shape)
 
     return {

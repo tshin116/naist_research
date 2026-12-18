@@ -284,6 +284,10 @@ def estimate_batch_gate(x, wrapper):
         "g_mi": float(g_mi.item()),
         "diversity_norm": float(diversity_norm.item()),
         "sample_entropy_norm": float(sample_entropy_norm.item()),
+        "sample_entropy": float(sample_entropy.item()),
+        # Optional consumers use this probe distribution for causal temporal
+        # diagnostics. Existing adaptation methods ignore the extra field.
+        "p_bar": pred_dist.detach(),
     }
 
 

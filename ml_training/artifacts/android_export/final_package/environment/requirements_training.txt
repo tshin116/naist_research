@@ -1,0 +1,9 @@
+# Do not reinstall torch if the server already provides a CUDA-compatible build.
+torch
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+pyyaml
+tqdm

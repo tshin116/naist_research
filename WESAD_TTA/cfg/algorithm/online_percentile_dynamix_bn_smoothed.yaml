@@ -1,0 +1,30 @@
+adaption: online_percentile_dynamix_bn_smoothed
+tent_steps: 1
+episodic: false
+disable_dropout: true
+
+gate_type: diversity
+mi_gate: false
+mi_probe_batch_weight: 0.0
+mi_gate_power: 1.0
+mi_min_gate: 0.0
+dynamic_mixture_weights: true
+
+rho_k: 128
+ema_momentum: 0.8
+gate_aware_ema: false
+
+memory_enabled: false
+memory_adapt_steps: 0
+memory_tent_lr: 0.001
+affine_update_mode: none
+online_update_mode: predict_then_adapt
+
+use_entropy_loss: false
+entropy_weight: 0.0
+use_memory_diversity_loss: false
+diversity_weight: 0.0
+use_topology_loss: false
+topology_weight: 0.0
+use_affine_reg: false
+affine_reg_weight: 0.0

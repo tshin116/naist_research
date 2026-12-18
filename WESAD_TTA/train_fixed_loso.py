@@ -112,6 +112,11 @@ def main():
 
     for test_subject in subject_ids:
         print(f"\n=== Fixed LOSO Iteration: Testing on {test_subject} ===")
+        existing_checkpoint = checkpoint_path(args, test_subject)
+        if getattr(args, "skip_existing_checkpoints", False) and os.path.exists(existing_checkpoint):
+            print(f"Skipping {test_subject}: checkpoint already exists at {existing_checkpoint}")
+            continue
+
         train_subjects = [subject_id for subject_id in subject_ids if subject_id != test_subject]
         print(f"Train subjects: {train_subjects}")
         print(f"Test subject: {test_subject}")

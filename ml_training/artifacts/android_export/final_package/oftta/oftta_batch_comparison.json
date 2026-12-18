@@ -1,0 +1,78 @@
+{
+  "target": "hida_game_order",
+  "source_checkpoint": "strict_loso/source_model_hida.pth",
+  "batch_size_64_existing": "non_overlapping_64",
+  "rows": [
+    {
+      "condition": "rolling_1",
+      "batch_size": 1,
+      "windows_evaluated": 952,
+      "accuracy": 0.6113445378151261,
+      "macro_f1": 0.5666159727416271,
+      "warmup_ms": 0,
+      "theoretical_output_delay_ms": 0,
+      "future_windows_used": false
+    },
+    {
+      "condition": "rolling_4",
+      "batch_size": 4,
+      "windows_evaluated": 949,
+      "accuracy": 0.5584826132771338,
+      "macro_f1": 0.5237408405529637,
+      "warmup_ms": 300,
+      "theoretical_output_delay_ms": 0,
+      "future_windows_used": false
+    },
+    {
+      "condition": "rolling_8",
+      "batch_size": 8,
+      "windows_evaluated": 945,
+      "accuracy": 0.5788359788359788,
+      "macro_f1": 0.5528157090329846,
+      "warmup_ms": 700,
+      "theoretical_output_delay_ms": 0,
+      "future_windows_used": false
+    },
+    {
+      "condition": "rolling_16",
+      "batch_size": 16,
+      "windows_evaluated": 937,
+      "accuracy": 0.6616862326574173,
+      "macro_f1": 0.6249409171618613,
+      "warmup_ms": 1500,
+      "theoretical_output_delay_ms": 0,
+      "future_windows_used": false
+    },
+    {
+      "condition": "rolling_32",
+      "batch_size": 32,
+      "windows_evaluated": 921,
+      "accuracy": 0.6818675352877307,
+      "macro_f1": 0.661025802143167,
+      "warmup_ms": 3100,
+      "theoretical_output_delay_ms": 0,
+      "future_windows_used": false
+    },
+    {
+      "condition": "rolling_64",
+      "batch_size": 64,
+      "windows_evaluated": 889,
+      "accuracy": 0.7255343082114736,
+      "macro_f1": 0.7127362212179142,
+      "warmup_ms": 6300,
+      "theoretical_output_delay_ms": 0,
+      "future_windows_used": false
+    },
+    {
+      "condition": "non_overlapping_64",
+      "batch_size": 64,
+      "windows_evaluated": 952,
+      "accuracy": 0.7447478991596639,
+      "macro_f1": 0.7238252554594767,
+      "warmup_ms": 6400,
+      "theoretical_output_delay_ms": 6300,
+      "future_windows_used": true
+    }
+  ],
+  "warning": "rolling implementation is causal but repeatedly updates supports for overlapping buffers; its behavior is measured here, not assumed equivalent to batch-64."
+}

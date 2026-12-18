@@ -1,0 +1,28 @@
+data:
+  raw_dir: ../../M1GP/dataset
+  timestamp_column: sensorTimestampNanos
+  timestamp_unit: ns
+  label_column: label
+  participant_column: participantName
+  session_column: sessionId
+  channel_columns: {acc_x: accX, acc_y: accY, acc_z: accZ, gyro_x: gyroX, gyro_y: gyroY, gyro_z: gyroZ}
+  target_sampling_rate: 60
+  maximum_interpolation_gap_seconds: 0.5
+  label_aliases: {rest: still, idle: still, none: ignore, other: ignore, unknown: ignore}
+  excluded_labels: [too_wild]
+window: {window_seconds: 1.0, window_samples: 60, stride_seconds: 0.1, stride_samples: 6, label_purity_threshold: 0.8}
+split: {train_ratio: 0.7142857, validation_ratio: 0.1428571, test_ratio: 0.1428571, strategy: participant, temporal_gap_seconds: 1.0}
+model: {input_channels: 6, num_classes: 4, dropout: 0.3}
+training:
+  batch_size: 64
+  num_workers: 0
+  max_epochs: 100
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  early_stopping_patience: 10
+  use_class_weights: true
+  use_weighted_sampler: false
+  mixed_precision: true
+  gradient_clipping: 1.0
+  random_seed: 42
+  deterministic: false

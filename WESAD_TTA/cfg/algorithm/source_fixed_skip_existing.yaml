@@ -1,0 +1,7 @@
+# Fixed-epoch source training, skipping already-created LOSO checkpoints.
+adaption: source
+max_epochs: 20
+learning_rate: 0.0005
+save_model: true
+resume: ./ckpt_fixed
+skip_existing_checkpoints: true

@@ -1,0 +1,25 @@
+{
+  "sampling_rate": 60,
+  "window_samples": 60,
+  "stride_samples": 6,
+  "input_shape": [
+    1,
+    6,
+    60
+  ],
+  "channel_order": [
+    "acc_x",
+    "acc_y",
+    "acc_z",
+    "gyro_x",
+    "gyro_y",
+    "gyro_z"
+  ],
+  "label_map": {
+    "still": 0,
+    "cast": 1,
+    "reel": 2,
+    "pull": 3
+  },
+  "normalization_file": "normalization.json"
+}

@@ -18,7 +18,15 @@ WESAD_TTA/logs/wesad/compare_source_tent_oftta/260618_161219_WESAD3class_AllMeth
 Local absolute path:
 /home/shinsaku-t/work/naist_reserch/WESAD_TTA/logs/wesad/compare_source_tent_oftta/260618_161219_WESAD3class_AllMethods_TwoDynaMixOFTTA/
 
-2. CASE (arousal, binary)
+2. WESAD (stress/non-stress, binary)
+-----------------------------------
+Repository-relative path:
+WESAD_TTA/logs/wesad/compare_source_tent_oftta/260618_182752_WESAD2class_AllMethods_TwoDynaMixOFTTA/
+
+Local absolute path:
+/home/shinsaku-t/work/naist_reserch/WESAD_TTA/logs/wesad/compare_source_tent_oftta/260618_182752_WESAD2class_AllMethods_TwoDynaMixOFTTA/
+
+3. CASE (arousal, binary)
 -------------------------
 Repository-relative path:
 WESAD_TTA/logs/case/compare_source_tent_oftta/260618_161441_CASE_arousal_AllMethods_TwoDynaMixOFTTA/
@@ -26,7 +34,7 @@ WESAD_TTA/logs/case/compare_source_tent_oftta/260618_161441_CASE_arousal_AllMeth
 Local absolute path:
 /home/shinsaku-t/work/naist_reserch/WESAD_TTA/logs/case/compare_source_tent_oftta/260618_161441_CASE_arousal_AllMethods_TwoDynaMixOFTTA/
 
-3. EmoWear (arousal, binary)
+4. EmoWear (arousal, binary)
 ----------------------------
 Repository-relative path:
 WESAD_TTA/logs/emowear/compare_source_tent_oftta/260618_161519_EmoWear_arousal_AllMethods_TwoDynaMixOFTTA/
@@ -44,6 +52,31 @@ source_tent_oftta_accuracy.png    Subject-level accuracy plot
 config.yaml                       Dataset, methods, and evaluation settings
 tta_stream_summary.csv            Stream-level metrics
 ema_tent_batch_diagnostics.csv    Batch-level DynaMix diagnostics
+
+DynaMix memory-affine full ablation (WESAD 3-class)
+----------------------------------------------------
+Repository-relative path:
+WESAD_TTA/logs/wesad/compare_source_tent_oftta/260619_013743_WESAD3class_DynaMixMemoryAffine_FullAblation/
+
+Local absolute path:
+/home/shinsaku-t/work/naist_reserch/WESAD_TTA/logs/wesad/compare_source_tent_oftta/260619_013743_WESAD3class_DynaMixMemoryAffine_FullAblation/
+
+Analysis:
+WESAD_TTA/docs/dynamix_memory_affine_wesad3_results.md
+
+DynaMix memory-affine next ablation (WESAD 3-class)
+-----------------------------------------------------
+Repository-relative path:
+WESAD_TTA/logs/wesad/compare_source_tent_oftta/260619_022123_WESAD3class_DynaMixMemoryAffine_NextAblation/
+
+Local absolute path:
+/home/shinsaku-t/work/naist_reserch/WESAD_TTA/logs/wesad/compare_source_tent_oftta/260619_022123_WESAD3class_DynaMixMemoryAffine_NextAblation/
+
+Generated analysis:
+WESAD_TTA/logs/wesad/compare_source_tent_oftta/260619_022123_WESAD3class_DynaMixMemoryAffine_NextAblation/dynamix_memory_affine_next_analysis.md
+
+Interpretation:
+WESAD_TTA/docs/dynamix_memory_affine_next_wesad3_results.md
 
 Implementation mapping
 ----------------------

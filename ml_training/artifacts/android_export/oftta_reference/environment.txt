@@ -1,0 +1,3 @@
+Python: 3.11.0rc1
+PyTorch: 2.11.0+cu128
+CUDA build: 12.8

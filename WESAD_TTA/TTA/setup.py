@@ -2,7 +2,7 @@
 
 import torch
 
-from TTA.adapt_algorithm import delta, dua, dynamix_ema_oftta as dynamix_ema_oftta_shared, dynamix_ema_oftta_layerwise as dynamix_ema_oftta, ema_tent, mem_oftta, mi_dynamic_ema_tent, norm, note, oftta, pl, realistic_tta, rotta, sar, shot, t3a, tast, tast_bn, tema, tent
+from TTA.adapt_algorithm import delta, dua, dynamix_ema_oftta as dynamix_ema_oftta_shared, dynamix_ema_oftta_layerwise as dynamix_ema_oftta, dynamix_feature_diverse_memory_affine, dynamix_high_trust_memory_affine, dynamix_high_trust_transition_aware, dynamix_high_trust_transition_confidence_aware, dynamix_memory_affine, ema_tent, mem_oftta, mi_dynamic_ema_tent, minimal_balanced_memory_affine_probe, norm, note, oftta, online_fixed_weight_bn_mixing, online_percentile_dynamix_bn, online_percentile_dynamix_bn_smoothed, physioreg_dynamix_bn, pl, realistic_tta, rotta, sar, self_calibrating_high_trust_bn, shot, t3a, tast, tast_bn, tema, tent
 
 
 def setup_source(args, model):
@@ -49,6 +49,251 @@ def setup_mi_dynamic_ema_tent(args, model):
     return mi_dynamic_ema_tent.MIDynamicEMATent(
         model,
         optimizer,
+        steps=args.tent_steps,
+        episodic=args.episodic,
+        label_mode=getattr(args, "label_mode", "binary"),
+        args=args,
+    )
+
+
+def setup_dynamix_memory_affine(args, model):
+    """Configure strict-online DynaMixBN memory replay for BN affine only."""
+    model = dynamix_memory_affine.configure_model(model, args)
+    params, _ = dynamix_memory_affine.collect_params(model)
+    optimizer = None
+    if params:
+        optimizer = torch.optim.Adam(
+            params,
+            lr=args.memory_tent_lr,
+            betas=(0.9, 0.999),
+            weight_decay=0.0,
+        )
+    return dynamix_memory_affine.DynaMixMemoryAffine(
+        model,
+        optimizer=optimizer,
+        steps=args.tent_steps,
+        episodic=args.episodic,
+        label_mode=getattr(args, "label_mode", "binary"),
+        args=args,
+    )
+
+
+def setup_dynamix_high_trust_memory_affine(args, model):
+    """Configure the separate high-trust-current DynaMixBN memory variant."""
+    model = dynamix_high_trust_memory_affine.configure_model(model, args)
+    params, _ = dynamix_high_trust_memory_affine.collect_params(model)
+    optimizer = None
+    if params:
+        optimizer = torch.optim.Adam(
+            params,
+            lr=args.memory_tent_lr,
+            betas=(0.9, 0.999),
+            weight_decay=0.0,
+        )
+    return dynamix_high_trust_memory_affine.DynaMixHighTrustMemoryAffine(
+        model,
+        optimizer=optimizer,
+        steps=args.tent_steps,
+        episodic=args.episodic,
+        label_mode=getattr(args, "label_mode", "binary"),
+        args=args,
+    )
+
+
+def setup_dynamix_high_trust_transition_aware(args, model):
+    """Configure high-trust DynaMixBN with parameter-free transition gating."""
+    model = dynamix_high_trust_transition_aware.configure_model(model, args)
+    params, _ = dynamix_high_trust_transition_aware.collect_params(model)
+    optimizer = None
+    if params:
+        optimizer = torch.optim.Adam(
+            params,
+            lr=args.memory_tent_lr,
+            betas=(0.9, 0.999),
+            weight_decay=0.0,
+        )
+    return dynamix_high_trust_transition_aware.DynaMixHighTrustTransitionAware(
+        model,
+        optimizer=optimizer,
+        steps=args.tent_steps,
+        episodic=args.episodic,
+        label_mode=getattr(args, "label_mode", "binary"),
+        args=args,
+    )
+
+
+def setup_dynamix_high_trust_transition_confidence_aware(args, model):
+    """Configure transition- and confidence-aware HighTrust DynaMixBN."""
+    model = dynamix_high_trust_transition_confidence_aware.configure_model(model, args)
+    params, _ = dynamix_high_trust_transition_confidence_aware.collect_params(model)
+    optimizer = None
+    if params:
+        optimizer = torch.optim.Adam(
+            params,
+            lr=args.memory_tent_lr,
+            betas=(0.9, 0.999),
+            weight_decay=0.0,
+        )
+    return dynamix_high_trust_transition_confidence_aware.DynaMixHighTrustTransitionConfidenceAware(
+        model,
+        optimizer=optimizer,
+        steps=args.tent_steps,
+        episodic=args.episodic,
+        label_mode=getattr(args, "label_mode", "binary"),
+        args=args,
+    )
+
+
+def setup_self_calibrating_high_trust_bn(args, model):
+    """Configure label-free online self-calibration of Optuna HighTrust BN."""
+    model = self_calibrating_high_trust_bn.configure_model(model, args)
+    params, _ = self_calibrating_high_trust_bn.collect_params(model)
+    optimizer = None
+    if params:
+        optimizer = torch.optim.Adam(
+            params,
+            lr=args.memory_tent_lr,
+            betas=(0.9, 0.999),
+            weight_decay=0.0,
+        )
+    return self_calibrating_high_trust_bn.SelfCalibratingHighTrustBN(
+        model,
+        optimizer=optimizer,
+        steps=args.tent_steps,
+        episodic=args.episodic,
+        label_mode=getattr(args, "label_mode", "binary"),
+        args=args,
+    )
+
+
+def setup_online_percentile_dynamix_bn(args, model):
+    """Configure strict online label-free percentile DynaMixBN."""
+    model = online_percentile_dynamix_bn.configure_model(model, args)
+    params, _ = online_percentile_dynamix_bn.collect_params(model)
+    optimizer = None
+    if params:
+        optimizer = torch.optim.Adam(
+            params,
+            lr=args.memory_tent_lr,
+            betas=(0.9, 0.999),
+            weight_decay=0.0,
+        )
+    return online_percentile_dynamix_bn.OnlinePercentileDynaMixBN(
+        model,
+        optimizer=optimizer,
+        steps=args.tent_steps,
+        episodic=args.episodic,
+        label_mode=getattr(args, "label_mode", "binary"),
+        args=args,
+    )
+
+
+def setup_online_percentile_dynamix_bn_smoothed(args, model):
+    """Configure smoothed strict online label-free percentile DynaMixBN."""
+    model = online_percentile_dynamix_bn_smoothed.configure_model(model, args)
+    params, _ = online_percentile_dynamix_bn_smoothed.collect_params(model)
+    optimizer = None
+    if params:
+        optimizer = torch.optim.Adam(
+            params,
+            lr=args.memory_tent_lr,
+            betas=(0.9, 0.999),
+            weight_decay=0.0,
+        )
+    return online_percentile_dynamix_bn_smoothed.OnlinePercentileDynaMixBNSmoothed(
+        model,
+        optimizer=optimizer,
+        steps=args.tent_steps,
+        episodic=args.episodic,
+        label_mode=getattr(args, "label_mode", "binary"),
+        args=args,
+    )
+
+
+def setup_online_fixed_weight_bn_mixing(args, model):
+    """Configure fixed-current-weight BN mixing for gate ablation."""
+    model = online_fixed_weight_bn_mixing.configure_model(model, args)
+    params, _ = online_fixed_weight_bn_mixing.collect_params(model)
+    optimizer = None
+    if params:
+        optimizer = torch.optim.Adam(
+            params,
+            lr=args.memory_tent_lr,
+            betas=(0.9, 0.999),
+            weight_decay=0.0,
+        )
+    return online_fixed_weight_bn_mixing.OnlineFixedWeightBNMixing(
+        model,
+        optimizer=optimizer,
+        steps=args.tent_steps,
+        episodic=args.episodic,
+        label_mode=getattr(args, "label_mode", "binary"),
+        args=args,
+    )
+
+
+def setup_minimal_affine_probe(args, model):
+    """Configure matched current-vs-balanced-memory BN affine probes."""
+    model = minimal_balanced_memory_affine_probe.configure_model(model, args)
+    params, _ = minimal_balanced_memory_affine_probe.collect_params(model)
+    optimizer = torch.optim.Adam(
+        params,
+        lr=args.tent_lr,
+        betas=(0.9, 0.999),
+        weight_decay=0.0,
+    )
+    probe_cls = (
+        minimal_balanced_memory_affine_probe.MinimalBalancedMemoryAffineProbe
+        if args.adaption == "minimal_balanced_memory_affine_probe"
+        else minimal_balanced_memory_affine_probe.MinimalCurrentAffineProbe
+    )
+    return probe_cls(
+        model,
+        optimizer=optimizer,
+        steps=args.tent_steps,
+        episodic=args.episodic,
+        label_mode=getattr(args, "label_mode", "binary"),
+        args=args,
+    )
+
+
+def setup_dynamix_feature_diverse_memory_affine(args, model):
+    """Configure source-free feature-diverse online replay for BN gamma."""
+    model = dynamix_feature_diverse_memory_affine.configure_model(model, args)
+    params, _ = dynamix_feature_diverse_memory_affine.collect_params(model)
+    optimizer = None
+    if params:
+        optimizer = torch.optim.Adam(
+            params,
+            lr=args.memory_tent_lr,
+            betas=(0.9, 0.999),
+            weight_decay=0.0,
+        )
+    return dynamix_feature_diverse_memory_affine.DynaMixFeatureDiverseMemoryAffine(
+        model,
+        optimizer=optimizer,
+        steps=args.tent_steps,
+        episodic=args.episodic,
+        label_mode=getattr(args, "label_mode", "binary"),
+        args=args,
+    )
+
+
+def setup_physioreg_dynamix_bn(args, model):
+    """Configure temporal-stability-gated DynaMixBN."""
+    model = physioreg_dynamix_bn.configure_model(model, args)
+    params, _ = physioreg_dynamix_bn.collect_params(model)
+    optimizer = None
+    if params:
+        optimizer = torch.optim.Adam(
+            params,
+            lr=args.tent_lr,
+            betas=(0.9, 0.999),
+            weight_decay=0.0,
+        )
+    return physioreg_dynamix_bn.PhysioRegDynaMixBN(
+        model,
+        optimizer=optimizer,
         steps=args.tent_steps,
         episodic=args.episodic,
         label_mode=getattr(args, "label_mode", "binary"),
@@ -170,6 +415,28 @@ def get_adaptation(args, base_model):
         return setup_ema_tent(args, base_model)
     if args.adaption == "mi_dynamic_ema_tent":
         return setup_mi_dynamic_ema_tent(args, base_model)
+    if args.adaption == "dynamix_memory_affine":
+        return setup_dynamix_memory_affine(args, base_model)
+    if args.adaption == "dynamix_high_trust_memory_affine":
+        return setup_dynamix_high_trust_memory_affine(args, base_model)
+    if args.adaption == "dynamix_high_trust_transition_aware":
+        return setup_dynamix_high_trust_transition_aware(args, base_model)
+    if args.adaption == "dynamix_high_trust_transition_confidence_aware":
+        return setup_dynamix_high_trust_transition_confidence_aware(args, base_model)
+    if args.adaption == "self_calibrating_high_trust_bn":
+        return setup_self_calibrating_high_trust_bn(args, base_model)
+    if args.adaption == "online_percentile_dynamix_bn":
+        return setup_online_percentile_dynamix_bn(args, base_model)
+    if args.adaption == "online_percentile_dynamix_bn_smoothed":
+        return setup_online_percentile_dynamix_bn_smoothed(args, base_model)
+    if args.adaption == "online_fixed_weight_bn_mixing":
+        return setup_online_fixed_weight_bn_mixing(args, base_model)
+    if args.adaption in {"minimal_current_affine_probe", "minimal_balanced_memory_affine_probe"}:
+        return setup_minimal_affine_probe(args, base_model)
+    if args.adaption == "dynamix_feature_diverse_memory_affine":
+        return setup_dynamix_feature_diverse_memory_affine(args, base_model)
+    if args.adaption in {"physioreg_dynamix_bn", "physioreg_dynamix_bn_safe_entropy"}:
+        return setup_physioreg_dynamix_bn(args, base_model)
     if args.adaption == "norm":
         return setup_norm(args, base_model)
     if args.adaption == "realistic_tta":

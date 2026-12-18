@@ -1,0 +1,557 @@
+\documentclass[sigconf,anonymous]{acmart}
+
+\AtBeginDocument{\providecommand\BibTeX{{Bib\TeX}}}
+\acmConference[WellComp '26]{WellComp 2026}{October 12, 2026}{Shanghai, China}
+\acmYear{2026}
+\copyrightyear{2026}
+
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{balance}
+
+% ============================================================
+% [日本語訳注 / Note on Japanese translations]
+% このファイルは，確認用に各章・節の英語本文の直前へ日本語訳を
+% quote 環境で挿入したバイリンガル版です（"[日本語訳]" と明記）。
+% 日本語文字が含まれるため，そのままコンパイルする場合は
+% XeLaTeX/LuaLaTeX と和文フォント設定（例: luatexja, xeCJK 等）
+% が別途必要になる可能性があります。オリジナルの英語本文・数式・
+% 表・参考文献はすべてそのまま保持しています。
+% ============================================================
+
+\newcommand{\softmax}{\mathrm{softmax}}
+\title[Protocol-Aware Test-Time Adaptation for Wearable Emotion Recognition]{Protocol-Aware Test-Time Adaptation:\ Characterizing Stream Structure and Batch Normalization in Wearable Emotion Recognition}
+
+% ============================================================
+% Author information is commented out for the anonymous review draft.
+% Uncomment and restore this block only for camera-ready submission.
+% ============================================================
+% \author{Shinsaku Takeuchi}
+% \authornote{Corresponding author.}
+% \affiliation{%
+%   \institution{Nara Institute of Science and Technology}
+%   \city{Ikoma}
+%   \country{Japan}}
+% \email{takeuchi.shinsaku.tw5@naist.ac.jp}
+%
+% \author{Wataru Sasaki}
+% \affiliation{%
+%   \institution{Nara Institute of Science and Technology}
+%   \city{Ikoma}
+%   \country{Japan}}
+%
+% \author{Tomokazu Matsui}
+% \affiliation{%
+%   \institution{Nara Institute of Science and Technology}
+%   \city{Ikoma}
+%   \country{Japan}}
+%
+% \author{Hirohiko Suwa}
+% \affiliation{%
+%   \institution{Nara Institute of Science and Technology}
+%   \city{Ikoma}
+%   \country{Japan}}
+%
+% \author{Keiichi Yasumoto}
+% \affiliation{%
+%   \institution{Nara Institute of Science and Technology}
+%   \city{Ikoma}
+%   \country{Japan}}
+% \renewcommand{\shortauthors}{Takeuchi et al.}
+
+\begin{abstract}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳]}\par
+% 生理信号を用いた感情・ストレス認識では，個人差により，ソース被験者で学習したモデルの未知ユーザに対する性能が低下しやすい。Online Test-Time Adaptation（TTA）は，推論中の未ラベル対象ストリームを用いてラベルなしの個人適応を可能にするが，その有効性はデータ収集プロトコルが生み出す時系列構造に依存しうる。本研究では，WESAD，CASE，EmoWearを用いた時系列順のLeave-One-Subject-Out評価により，プロトコルに起因するストリーム構造がBNベースTTAに与える影響を分析し，WESAD内の順序ランダム化によって時系列順序の影響を切り分ける。WESADでは時系列順バッチの72.0\%が単一クラスであり，NormとTentのmacro-F1は0.396であったが，順序ランダム化により0.630へ改善した。一方，単一クラスバッチが少ないCASEでは現在バッチ正規化が有効であり，EmoWearはチャンスレベル付近にとどまる分類器品質上の境界条件となった。以上から，online TTAの主要評価では時系列順を保持し，単一クラスバッチ率や同一クラス連続長などのストリーム統計を報告し，ベース分類器の有効性を確認した上でストリーム構造に応じた手法を選択すべきである。
+% \end{quote}
+
+Models for physiological emotion and stress recognition often degrade on unseen users because of inter-individual differences. Online Test-Time Adaptation (TTA) enables label-free personalization from an unlabeled target stream, but its effectiveness may depend on the temporal structure induced by the data-collection protocol. We analyze this relationship on WESAD, CASE, and EmoWear under chronological leave-one-subject-out evaluation and isolate the effect of temporal ordering through within-WESAD order randomization. In WESAD, 72.0\% of chronological batches contain a single class; Norm and Tent obtain 0.396 macro-F1 chronologically but improve to 0.630 after randomization. In contrast, current-batch normalization is effective on CASE, where single-class batches are less frequent, while EmoWear remains near chance and serves as a classifier-quality boundary condition. We recommend preserving chronological order in primary online-TTA evaluation, reporting stream statistics such as the single-class batch ratio and same-class run length, and selecting adaptation strategies according to stream structure after verifying base-model viability.
+
+\end{abstract}
+
+
+% \begin{CCSXML}
+% <ccs2012>
+%    <concept>
+%        <concept_id>10003120.10003121.10003124.10010866</concept_id>
+%        <concept_desc>Human-centered computing~Ubiquitous and mobile computing</concept_desc>
+%        <concept_significance>500</concept_significance>
+%    </concept>
+%    <concept>
+%        <concept_id>10003120.10003121.10003129</concept_id>
+%        <concept_desc>Human-centered computing~Empirical studies in ubiquitous and mobile computing</concept_desc>
+%        <concept_significance>300</concept_significance>
+%    </concept>
+%    <concept>
+%        <concept_id>10010147.10010257.10010258.10010260</concept_id>
+%        <concept_desc>Computing methodologies~Machine learning approaches</concept_desc>
+%        <concept_significance>300</concept_significance>
+%    </concept>
+% </ccs2012>
+% \end{CCSXML}
+% 【要チェック】これは必要なのか？先生と相談する
+% \ccsdesc[500]{Human-centered computing~Ubiquitous and mobile computing}
+% \ccsdesc[300]{Human-centered computing~Empirical studies in ubiquitous and mobile computing}
+% \ccsdesc[300]{Computing methodologies~Machine learning approaches}
+
+\keywords{wearable sensing, emotion recognition, stress recognition, well-being, test-time adaptation, batch normalization, non-i.i.d. stream}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳] Introduction}\par
+% 慢性的なストレスやネガティブな感情状態は，身体的健康，精神的健康，生産性，およびウェルビーイングと密接に関連している\cite{mcewen1998stress,cohen2007stress,who2024mental}。ウェアラブルセンサは，心電図（ECG），皮膚電気活動（EDA），呼吸（RESP），皮膚温度（TEMP），加速度（ACC）などを日常生活の中で連続的に計測でき，ストレス管理，適時支援，職場のウェルビーイングモニタリングなどへの応用が期待される\cite{boucsein2012,kim2008,schmidt2018review,sano2013}。
+% \end{quote}
+
+Chronic stress and negative affective states are closely related to physical health, mental health, productivity, and well-being~\cite{mcewen1998stress,cohen2007stress,who2024mental}. Wearable sensors can continuously measure signals such as electrocardiography (ECG), electrodermal activity (EDA), respiration (RESP), skin temperature (TEMP), and acceleration (ACC), supporting stress management, just-in-time assistance, and workplace well-being monitoring~\cite{boucsein2012,kim2008,schmidt2018review,sano2013}.
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳]}\par
+% ウェアラブル感情認識における主要な課題は，未知ユーザへの汎化である。生理反応はベースライン値，反応振幅，時間的変化において個人間で異なるため，ソース被験者で学習したモデルは，新しい対象ユーザに適用すると被験者間ドメインシフトの影響を受けやすい。教師ありの個人適応やファインチューニングは対象ユーザのラベルを必要とする場合があるのに対し，online TTAは現在までに到着した未ラベル対象ストリームのみを用いて推論中に逐次適応する\cite{ganin2016dann,tzeng2017adda,wang2021tent}。
+% \end{quote}
+
+A central challenge in wearable emotion recognition is generalization to unseen users. Physiological responses differ across individuals in baseline level, response amplitude, and temporal dynamics; consequently, a model trained on source subjects often suffers from inter-subject domain shift when applied to a new target user. Whereas supervised personalization or fine-tuning may require target-user labels, online TTA adapts during inference using only the unlabeled target stream observed so far~\cite{ganin2016dann,tzeng2017adda,wang2021tent}.
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳]}\par
+% しかし，online TTAが観測するストリームは必ずしも独立同一分布ではない。固定長のセンサ信号windowは記録順に到着し，連続するwindowからオンラインテストバッチが構成される。そのため，収集プロトコルが長い感情状態ブロックを含む場合，同一状態のwindowが連続し，バッチが局所的に単一クラスへ偏る。現在バッチ統計量を用いるBNベースTTAは，各バッチが対象分布を適切に表すことを暗黙に期待するため，このようなストリームではBN統計量が対象ユーザ全体ではなく局所状態を反映し，性能が低下する可能性がある。すなわち，本研究が扱う問題は，収集プロトコルが対象ストリームの時系列構造とクラス構成を形成し，それがBNベースTTAの有効性を左右することである。
+% \end{quote}
+
+However, the stream observed by online TTA is not necessarily independent and identically distributed. Fixed-length sensor windows arrive in recorded order and consecutive windows form online test batches. When a collection protocol contains long affective-state blocks, windows from the same state occur consecutively and batches become locally class-biased. BN-based TTA using current-batch statistics implicitly expects each batch to represent the target distribution; in a locally homogeneous stream, those statistics may instead represent only the current state. We therefore study how collection protocols shape chronological stream structure and batch composition, and how that structure affects BN-based TTA.
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳]}\par
+% この問題を検証するため，長い状態ブロックを持つWESAD\cite{schmidt2018wesad}，短い映像刺激と連続評価を用いるCASE\cite{sharma2019case}，試行後評価を用いるEmoWear\cite{rahmani2024emowear}を対象に，時系列順のLeave-One-Subject-Out評価で複数のBNベースTTA・正規化手法を比較する。各ストリームについて単一クラスバッチ率，クラス遷移数，同一クラス連続長を測定する。さらにWESADでは，被験者，学習済みモデル，window集合，バッチサイズを固定したまま提示順序のみをランダム化し，時系列順序とそれが生むバッチ構成の影響を切り分ける。データセット間ではタスクやセンサも異なるため，横断比較は関連的な証拠として扱う。
+% \end{quote}
+
+We compare representative BN-based TTA and normalization methods on WESAD~\cite{schmidt2018wesad}, CASE~\cite{sharma2019case}, and EmoWear~\cite{rahmani2024emowear} under chronological leave-one-subject-out evaluation. We characterize each stream by the single-class batch ratio, class-transition count, and same-class run length. Within WESAD, we additionally randomize presentation order while fixing the subjects, trained models, window set, and batch size, thereby isolating the effect of ordering and its induced batch composition. Because the datasets also differ in tasks and sensors, cross-dataset comparisons are interpreted as associational evidence.
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳]}\par
+% 結果として，WESADでは時系列順バッチの72.0\%が単一クラスであり，NormとTentのmacro-F1は0.396であったが，順序ランダム化により0.630へ改善した。一方，単一クラスバッチ率が低いCASEでは現在バッチ正規化がSourceを大幅に上回った。EmoWearでは全手法がチャンスレベル付近にとどまり，プロトコル効果ではなく分類器品質上の境界条件となった。これらの結果は，online TTAでは時系列順を保持して評価し，ストリーム統計を報告し，ベース分類器の有効性を確認した上でストリーム構造に応じた適応手法を選択すべきことを示す。
+% \end{quote}
+
+In WESAD, 72.0\% of chronological batches contain a single class, and Norm and Tent improve from 0.396 to 0.630 macro-F1 after order randomization. In CASE, where single-class batches are less frequent, current-batch normalization substantially outperforms Source. EmoWear remains near chance across methods and is treated as a classifier-quality boundary condition rather than evidence of a protocol effect. These findings indicate that online TTA should be evaluated chronologically, accompanied by stream statistics, and selected according to stream structure after verifying that the base classifier is viable.
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳]}\par
+% 本研究の貢献は以下の通りである。
+% \begin{itemize}[leftmargin=*]
+% \item 異なる収集プロトコルが生み出す時系列対象ストリームを，単一クラスバッチ率，クラス遷移数，同一クラス連続長により定量化する。
+% \item WESAD内の順序ランダム化とデータセット横断比較により，現在バッチBNの有効性が時系列バッチ構造に依存することを示す。
+% \item 今後のonline TTA研究・実システムに対し，時系列順評価，ストリーム統計の報告，ベース分類器の確認，ストリーム構造に応じた手法選択を推奨する。
+% \end{itemize}
+% \end{quote}
+
+Our contributions are as follows.
+\begin{itemize}[leftmargin=*]
+\item We quantify chronological target streams induced by different collection protocols using the single-class batch ratio, class-transition count, and same-class run length.
+\item Through within-WESAD order randomization and cross-dataset comparison, we show that the effectiveness of current-batch BN depends on chronological batch structure.
+\item We derive practical recommendations: preserve chronological order, report stream statistics, verify base-model viability, and select TTA strategies according to stream structure.
+\end{itemize}
+
+\section{Related Work}
+
+\subsection{Personalization for Wearable Affect Recognition}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳] Personalization for Wearable Affect Recognition}\par
+% ウェアラブル感情認識は，生理・運動信号からストレス，覚醒度，価数を推定する\cite{schmidt2018review}。WESAD，CASE，EmoWearは異なる感情誘発・アノテーション設計を持つ\cite{schmidt2018wesad,sharma2019case,rahmani2024emowear}。この分野では，生理反応の個人差による被験者間性能低下に対して，教師ありキャリブレーション，ファインチューニング，ドメイン適応などが検討されてきた\cite{ganin2016dann,tzeng2017adda,li2024personalized,han2024systematic}。本研究は，対象ラベルを必要とせず，記録順に到着する未ラベルストリームから適応するonline TTAに着目する。
+% \end{quote}
+
+Wearable affect recognition estimates stress, arousal, and valence from physiological and motion signals~\cite{schmidt2018review}. WESAD, CASE, and EmoWear use distinct elicitation and annotation designs~\cite{schmidt2018wesad,sharma2019case,rahmani2024emowear}. To address inter-subject variability, prior work has studied supervised calibration, fine-tuning, and domain adaptation~\cite{ganin2016dann,tzeng2017adda,li2024personalized,han2024systematic}. We focus on online TTA, which adapts without target labels from an unlabeled stream arriving in recorded order.
+
+\subsection{TTA under Non-I.I.D. Streams}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳] TTA under Non-I.I.D. Streams}\par
+% BNベースTTAは，正規化統計量またはBNアフィンパラメータを適応する。Normに相当するtransductive BNはソースrunning statisticsを現在バッチ統計量で置き換え，Tentはさらにエントロピー最小化によりBNアフィンパラメータを更新する\cite{wang2021tent,lim2023ttn}。TTN，DUA，TEMA，DELTA，OFTTAは，ソース・対象統計量の補間や蓄積などによってテスト時正規化を調整する\cite{lim2023ttn,mirza2022dua,su2024tema,zhao2023delta,wang2024oftta}。NOTEは時間相関した非i.i.d.ストリームに対してinstance-aware BNと予測バランス型リプレイを用い，CSNはラベルシフトに敏感なチャネルの適応を制限する\cite{gong2022note,vianna2025csn}。これらは，テストストリームの構成がTTA性能の重要な条件であることを示す。本研究の新規性は新しいTTA手法の提案ではなく，ウェアラブル感情データの収集プロトコルが非i.i.d.ストリームをどのように生み，その構造がBNベースTTAの性能とどのように関係するかを分析する点にある。
+% \end{quote}
+
+BN-based TTA adapts normalization statistics or BN affine parameters. Transductive BN replaces source running statistics with current-batch statistics, while Tent additionally updates BN affine parameters by entropy minimization~\cite{wang2021tent,lim2023ttn}. TTN, DUA, TEMA, DELTA, and OFTTA adjust test-time normalization through interpolation, accumulation, or optimization-free updates~\cite{lim2023ttn,mirza2022dua,su2024tema,zhao2023delta,wang2024oftta}. NOTE addresses temporally correlated non-i.i.d. streams using instance-aware BN and prediction-balanced replay, whereas CSN limits adaptation of channels sensitive to label shift~\cite{gong2022note,vianna2025csn}. These studies establish test-stream composition as an important condition for TTA. Rather than proposing a new TTA algorithm, our novelty is to analyze how wearable emotion-data collection protocols generate non-i.i.d. stream structure and how that structure relates to BN-based TTA performance.
+
+\section{Datasets and Experimental Setup}
+\label{sec:setup}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳] Datasets and Experimental Setup}\par
+% 本実験の目的は，収集プロトコルによって生じる対象ストリーム構造の違いが，BNベースonline TTAの性能に与える影響を検証することである。そのため，異なる収集・ラベル設計を持つWESAD，CASE，EmoWearを，共通の時系列順Leave-One-Subject-Out評価で比較する。データセット横断結果はプロトコルに関連する傾向として解釈し，WESAD内の順序ランダム化を時系列順序の影響を切り分ける診断的対照とする。各評価では対象被験者をソース学習から除外し，windowを記録順にバッチサイズ64で処理する。適応に利用できるのは現在および過去の未ラベル情報のみであり，対象ラベル，将来バッチ，正解ラベルに基づく対象固有のチューニングは用いない。以下では，データセット，前処理，モデル，評価手順，比較手法を示す。
+% \end{quote}
+
+The experiments test how differences in target-stream structure induced by collection protocols affect BN-based online TTA. We compare WESAD, CASE, and EmoWear, which have distinct collection and labeling designs, under a common chronological leave-one-subject-out framework. Cross-dataset results indicate protocol-associated trends, while within-WESAD order randomization isolates the effect of chronological ordering. For each evaluation, the target subject is excluded from source training and windows are processed in recorded order with batch size 64. Adaptation uses only the current batch and strictly prior unlabeled information; target labels, future batches, and label-based target tuning are never used. The remainder of this section describes the datasets, preprocessing, model, evaluation protocol, and compared methods.
+
+\subsection{Datasets}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳] Datasets}\par
+% WESAD，CASE，EmoWearを評価し（表\ref{tab:dataset_summary}），各対象被験者のデータを記録順に処理する。収集設計は，WESADの長い感情状態ブロック，CASEの短い映像視聴中の連続評価，EmoWearの短い映像試行後の主観評価というように異なる。データセット横断結果は，これらのプロトコルに関連する傾向を調べるために用い，プロトコルだけが性能差を引き起こしたという制御実験としては解釈しない。
+%
+% タスク定義と使用チャネルは表\ref{tab:dataset_summary}にまとめる。WESADの3クラスタスクでは，baseline，stress，amusementをクラス0，1，2に対応させる。2クラスタスクでは，baselineとamusementをnon-stress（クラス0），stressをクラス1とし，transitionとmeditationは除外する。公称時間はbaseline約20分，stress約10分，amusement約6.5分である。CASEではarousalとvalenceを別々の2クラスタスクとし，各被験者の連続評価の平均値で閾値化する。EmoWearでは，各試行後のSAMスコアを同一試行内の全windowに付与し，arousalは5.0，valenceは5.1で閾値化する。これらのラベルは推論後の性能評価とストリーム構造の事後分析にのみ用い，適応手法への入力にはしない。
+%
+% ウィンドウ長は，データセットによって定義された定数ではなく，前処理上の選択である。WESADについては，その長いブロックプロトコルの時間分解能を保持するために，より短い非重複ウィンドウを用いる。一方，CASEとEmoWearでは，映像刺激および試行単位の感情ラベルに対してより滑らかな推定値を得るために，ストライド5秒の10秒ウィンドウを用いる。これらの選択はオンラインバッチの数やその時間的重複に影響しうるため，データセット間の結果は，絶対的な性能の比較可能性としてではなく，主にプロトコルに依存した傾向として解釈する。
+%
+% バッチサイズ64では，単一クラスバッチはWESADで77/107，CASEのarousal/valenceで18/137および13/137，EmoWearのarousal/valenceで49/328および29/328である。したがって，WESADのブロックプロトコルは，二つの映像ベースプロトコルよりも局所的にクラスが均質なバッチを大幅に多く生み出す。
+% \end{quote}
+
+We evaluate WESAD, CASE, and EmoWear (Table~\ref{tab:dataset_summary}), processing each target subject in recorded order. Their collection designs differ: WESAD uses long affective-state blocks, CASE records continuous ratings during short video clips, and EmoWear obtains trial-level ratings after short video clips. Cross-dataset results are used to identify protocol-associated trends; they are not treated as controlled evidence that protocol alone causes the performance differences.
+
+\begin{table*}[t]
+\centering
+\caption{Datasets used in this study. Window and stride settings are our preprocessing choices.}
+\label{tab:dataset_summary}
+\scriptsize
+\begin{tabularx}{\textwidth}{p{0.10\textwidth}X p{0.14\textwidth}X p{0.04\textwidth}p{0.13\textwidth}X}
+\toprule
+Dataset & Protocol & Task & Label generation & N & Window / stride & Channels \\
+\midrule
+WESAD & Laboratory block-structured elicitation protocol including baseline, TSST stress, and amusement conditions. & 3-class / binary & Three-class: baseline, stress, and amusement. Binary: stress versus non-stress (baseline and amusement). Meditation is excluded. & 15 & 5 s / 5 s & ECG, EDA, EMG, RESP, TEMP, ACC (3-axis) \\
+CASE & Video stimulus viewing with continuous joystick annotations. & Arousal / Valence binary & Subject-wise mean thresholding of continuous annotations. & 30 & 10 s / 5 s & ECG, BVP, GSR, RESP, TEMP, EMG (3 sites) \\
+EmoWear & Short video trials with post-trial Self-Assessment Manikin (SAM) ratings and wearable physiological/motion sensing. & Arousal / Valence binary & Fixed thresholds: 5.0 for arousal and 5.1 for valence. & 48 & 10 s / 5 s & BVP, EDA, SKT, ACC (3-axis), ECG, RESP \\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+\begin{minipage}{0.98\textwidth}
+\scriptsize\emph{Note.} ECG = electrocardiography, EDA = electrodermal activity, EMG = electromyography, RESP = respiration, TEMP/SKT = skin temperature, ACC = acceleration, BVP = blood volume pulse, and GSR = galvanic skin response. RESP is used consistently for respiration across datasets.
+\end{minipage}
+\end{table*}
+
+Task definitions and sensor channels are summarized in Table~\ref{tab:dataset_summary}. For WESAD, the three-class task maps baseline, stress, and amusement to class indices 0, 1, and 2; the binary task maps baseline and amusement to non-stress (class 0) and stress to class 1. Transition and meditation are excluded. The nominal durations are approximately 20 min for baseline, 10 min for stress, and 6.5 min for amusement. CASE arousal and valence are separate binary tasks obtained by thresholding each subject's continuous annotation at that subject's mean. For EmoWear, each post-trial SAM score labels all windows in the corresponding video trial, with thresholds of 5.0 for arousal and 5.1 for valence. These labels are used only after prediction to compute metrics and post-hoc stream diagnostics; no adaptation method receives them.
+
+The window lengths are preprocessing choices rather than dataset-defined constants. We use shorter non-overlapping windows for WESAD to preserve the temporal resolution of its long block protocol, whereas CASE and EmoWear use 10 s windows with 5 s stride to obtain smoother estimates for video-stimulus and trial-level affect labels. Because these choices may affect the number of online batches and their temporal overlap, we interpret cross-dataset results primarily in terms of protocol-dependent trends rather than absolute performance comparability.
+
+\begin{table*}[t]
+\centering
+\caption{Chronological target-stream composition after preprocessing. Single-class is the fraction of test batches containing one ground-truth class. For WESAD, transitions/subject counts changes in ground-truth class, and mean same-class run is the average number of consecutive windows sharing that class.}
+\label{tab:stream_structure}
+\scriptsize
+\begin{tabular}{lrrrrr}
+\toprule
+Task & Windows/subject & Batches/subject & Single-class & Transitions/subject & Mean same-class run \\
+\midrule
+WESAD 3-class & 442.2 & 7.13 & 0.720 & 2.0 & 147.4 \\
+CASE arousal & 262.4 & 4.57 & 0.131 & -- & -- \\
+CASE valence & 262.4 & 4.57 & 0.095 & -- & -- \\
+EmoWear arousal & 402.1 & 6.83 & 0.149 & -- & -- \\
+EmoWear valence & 402.1 & 6.83 & 0.088 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+At batch size 64, 77/107 WESAD batches are single-class, compared with 18/137 and 13/137 for CASE arousal and valence and 49/328 and 29/328 for EmoWear arousal and valence. Thus, the WESAD block protocol produces substantially more locally class-homogeneous batches than the two video-based protocols.
+
+\subsection{Model and Evaluation Protocol}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳] Model and Evaluation Protocol}\par
+% \textbf{アーキテクチャ．} すべてのデータセットで同一系統の1次元CNNを用い，入力層と出力層だけをチャネル数およびクラス数に合わせる。畳み込みブロックは出力チャネル数32/64/128，カーネルサイズ7/5/3，ストライド1，同一長パディング，最大値プーリング2で構成し，各畳み込みの後にReLUとBatchNorm1dを置く。大域平均プーリング後は，dropout 0.4，128から64への全結合層とReLU，dropout 0.3，出力層とする。WESAD 3クラスモデルの学習可能パラメータ数は45,731である。
+%
+% \textbf{学習と評価．} ソースモデルはAdam（学習率$5\times10^{-4}$）で20エポック学習する。WESADにはクラス重み付き交差エントロピー，CASEとEmoWearには正例重み付き二値交差エントロピーを用い，重みはソース学習被験者だけから計算する。Leave-One-Subject-Out評価では対象被験者をソース学習から完全に除外し，対象windowはシャッフルせず，最後の不完全バッチも保持する。乱数シードは42とする。主指標はmacro-F1であり，報告する比較には被験者単位の両側対応ありWilcoxon検定を用いる。探索的検定には多重比較補正を行わない。
+%
+% \textbf{前処理．} WESADは700Hz信号を非重複5秒window（3,500サンプル）に分割し，追加のバンドパス／ローパスフィルタは適用しない。各windowには多数派の生ラベルを付与する。CASEは両端3\%のウィンザー化，10Hzローパス，1,000Hzから50Hzへのダウンサンプリングを行い，EmoWearは50Hzへ補間する。対象記録全体を用いた正規化による未来漏洩を避けるため，各被験者の正規化器は初期未ラベル区間だけでfitし，以降は固定する。初期区間はWESADで60 window，CASEとEmoWearで最初のオンラインバッチに対応する64 windowである。正規化にラベルは用いない。CASEとEmoWearの表中の結果は，この条件でソースモデルの学習から再実行したものである。ただし，CASEのウィンザー化閾値は記録単位で算出しており，残存する前処理上の限界として明記する。
+% \end{quote}
+
+\paragraph{Architecture.} All datasets use the same 1D-CNN family; only the input and output layers change with the number of channels and classes. The three convolutional blocks use 32/64/128 output channels, kernel sizes 7/5/3, stride 1, same-length padding, and max-pooling with kernel size 2. Each convolution is followed by ReLU and BatchNorm1d. Global average pooling is followed by dropout (0.4), a 128-to-64 fully connected layer with ReLU, dropout (0.3), and the output layer. The WESAD 3-class model has 45,731 trainable parameters.
+
+\paragraph{Training and evaluation.} Source models are trained for 20 epochs with Adam at learning rate $5\times10^{-4}$. We use class-weighted cross-entropy for WESAD and positive-class-weighted binary cross-entropy for CASE and EmoWear. Loss weights are computed only from source-training subjects: inverse class frequencies for WESAD multi-class classification and the source negative-to-positive ratio for binary tasks. In leave-one-subject-out evaluation, the target subject is excluded completely from source training. Target windows are not shuffled, the final incomplete batch is retained, and the random seed is 42. Macro-F1 is the main metric. The post-hoc chance references use the empirical evaluation-label distribution: Uniform random predicts each of the $C$ classes with probability $1/C$, whereas Majority class always predicts the most frequent evaluation class. These references are not used by adaptation. Where reported, two-sided paired Wilcoxon tests compare subject-level macro-F1 values without multiple-comparison correction.
+
+\paragraph{Preprocessing.} WESAD signals at 700 Hz are divided into non-overlapping 5-s windows (3,500 samples), without additional band-pass or low-pass filtering. Each window receives its majority raw label. CASE signals are winsorized at both 3\% tails, low-pass filtered at 10 Hz, and downsampled from 1,000 to 50 Hz; EmoWear signals are interpolated to 50 Hz. To prevent future target windows from affecting subject-wise normalization, each scaler is fitted without labels on a predefined initial segment and then fixed: 60 windows for WESAD and 64 windows (the first online batch) for CASE and EmoWear. The CASE and EmoWear results reported below were retrained and reevaluated under this initial-window normalization protocol rather than full-recording normalization. CASE's winsorization limits are still estimated per recording and are acknowledged as a residual preprocessing limitation.
+
+\subsection{Compared Methods}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳] Compared Methods}\par
+% Source，Norm，Tent，OFTTA，DUA，DELTA，TEMA，NOTE，Online Percentile BN Mixing，および補助的なmemory affine probeを比較する。Sourceは適応を行わない。Normはソースrunning statisticsを現在バッチ統計量に置き換えるが，パラメータは更新しない。TentはNormと同じ現在バッチ統計量を用い，さらにエントロピー最小化によって$\gamma$と$\beta$を更新する。Online Percentile BN Mixingは，ソースrunning statistics，過去バッチから得た対象EMA統計量，現在バッチ統計量を凸結合し，アフィンパラメータは更新しない。memory affine probeはこれとは別の診断であり，各バッチの予測後に，現在バッチを用いる1ステップ更新と，過去サンプルからモデル予測クラスが概ね均等になるように作ったリプレイバッチを用いる同一更新を比較する。
+% \end{quote}
+
+We compare Source, Norm, Tent, OFTTA, DUA, DELTA, TEMA, NOTE, Online Percentile BN Mixing, and an auxiliary memory affine probe. Source applies the source model without adaptation. Norm replaces source running statistics with current-batch BN statistics but performs no parameter update. Tent uses the same current-batch statistics as Norm and additionally updates $\gamma$ and $\beta$ by entropy minimization. Online Percentile BN Mixing instead forms a convex mixture of source running statistics, target EMA statistics from previous batches, and current-batch statistics; it does not update affine parameters. The memory affine probe is a separate diagnostic: after prediction, it compares one matched BN-affine update on the current batch with one on a replay batch selected from past samples to be approximately balanced across model-predicted classes.
+
+\section{Analysis Methods}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳] Analysis Methods}\par
+% BN統計量混合とmemory affine probeは，クラス偏りのあるバッチで生じる性能低下について異なる要因を切り分ける。4.1節と4.2節のBN統計量混合は，BNアフィンパラメータを固定したまま，推論時に用いるソース，過去対象，現在バッチの平均・分散を変更し，正規化統計量の選択を検証する。4.3節のmemory affine probeは，同じBN統計量規則，損失，学習率，更新回数を用い，BNアフィン更新に現在バッチと疑似クラスバランス化リプレイのどちらを用いるかだけを変更し，更新バッチ構成の効果を検証する。
+% \end{quote}
+
+BN-statistics mixing and the memory affine probe test distinct explanations for failure under class-biased batches. Sections 4.1 and 4.2 vary the source, past-target, and current-batch means and variances used for inference while keeping BN affine parameters fixed, thereby testing normalization-statistics selection. Section 4.3 keeps the BN-statistics rule, loss, learning rate, and update count fixed and changes only whether the affine update uses the current batch or pseudo-class-balanced replay, thereby testing update-batch composition.
+
+\subsection{BN-Statistics Mixing}
+% \noindent\textbf{[日本語訳] BN-Statistics Mixing}\par
+
+% \begin{quote}
+% BN統計量を，ソース学習後に保存されるソース統計量，過去の対象バッチから蓄積される対象EMA統計量，現在バッチ統計量の3つに分ける。Online Percentile BN Mixingが変更するのは，推論時に使う平均と分散だけであり，学習済みのBNアフィンパラメータは固定する。各BN層では，平均と分散のそれぞれを3成分の凸結合として計算する。ソース統計量は初期の不安定な対象バッチからモデルを保護し，EMA統計量は対象被験者の緩やかな推定値を与え，現在バッチ統計量は信頼できる場合に迅速な適応を可能にする。現在バッチをどの程度信頼するかは，平均予測分布のエントロピーに基づく多様性ゲートで判断する。
+% \end{quote}
+
+We separate BN statistics into three components: source statistics saved after source training, target EMA statistics accumulated from past target batches, and current-batch statistics. Online Percentile BN Mixing changes only these normalization statistics; the learned BN affine parameters remain fixed. For each BN layer, both the mean and variance are computed as a convex combination,
+\begin{equation}
+s_{\mathrm{mix},t}=w_{s,t}s_s+w_{e,t}s_{e,t}+w_{b,t}s_{b,t},\quad s\in\{\mu,\sigma^2\},
+\end{equation}
+where $w_{s,t}+w_{e,t}+w_{b,t}=1$. Source statistics protect against unstable early target batches, EMA statistics provide a slowly changing target estimate, and current-batch statistics enable rapid adaptation when the batch appears reliable. For batch $B_t$ containing $M=|B_t|$ windows, let $p_{i,t}$ be the $C$-class prediction probability and $\bar p_t=M^{-1}\sum_i p_{i,t}$. We define the prediction-diversity gate as
+\begin{equation}
+g_t=H(\bar{p}_t)/\log C,
+\end{equation}
+where $H(p)=-\sum_c p_c\log p_c$. Larger $g_t$ indicates that predictions are distributed across classes and are less dominated by a single predicted state. For a binary one-logit model, we use $p_{i,t}=(1-\operatorname{sigmoid}(z_{i,t}),\operatorname{sigmoid}(z_{i,t}))$; otherwise we use softmax probabilities.
+
+\subsection{Online Percentile BN Mixing}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳] Online Percentile BN Mixing}\par
+% Online Percentile BN Mixingは，現在の未ラベルバッチと，同一対象ストリームにおける過去の未ラベル履歴だけから，現在バッチ統計量をどの程度信頼するかを決定する。評価前にソースBN統計量を用いた勾配なしのプローブフォワードを行い，現在バッチの多様性ゲート，平均予測分布，サンプルエントロピーを計算する。現在のゲート値は過去のゲート値に対する平滑化付き経験的パーセンタイルとして評価し，過去に比べて多様なバッチほど現在バッチ統計量をより信頼する。一方，予測分布の急な変化や高い不確実性が見られる場合には，現在バッチ統計量を抑制する。残りの重みは，蓄積された対象エビデンスに応じてソース統計量から対象EMA統計量へ徐々に移す。標準設定では$K=128$，EMAモメンタム$m=0.8$を用い，対象ラベルや将来バッチは使用しない。また，BNアフィンパラメータは更新しない。
+% \end{quote}
+
+Online Percentile BN Mixing uses only the current unlabeled batch and strictly prior unlabeled history from the same target stream. A no-gradient source-statistics probe produces $p_{i,t}$. Let $n$ be the number of previous gates and $a_t$ the number not larger than $g_t$. The parameter-free smoothed percentile and raw current weight are
+\begin{equation}
+q_t=\begin{cases}0.5,&n=0,\\(a_t+1)/(n+2),&n>0,\end{cases}
+\qquad \widetilde w_{b,t}=g_tq_t.
+\end{equation}
+To avoid trusting an abrupt and uncertain batch, we set $D_1=0$ and otherwise compute $D_t=\operatorname{JS}(\bar p_t,\bar p_{t-1})$, together with $E_t=M^{-1}\sum_iH(p_{i,t})$. Using medians of their strictly prior histories as subject-local references,
+\begin{equation}
+s^D_t=\min\!\left(1,\frac{\operatorname{med}(D_{<t})}{D_t+\epsilon}\right),\quad
+s^E_t=\min\!\left(1,\frac{\operatorname{med}(E_{<t})}{E_t+\epsilon}\right),
+\end{equation}
+with each stability set to one when fewer than two prior values exist or its reference is numerically zero. We then use
+\begin{align}
+r_t&=(1-s^D_t)(1-s^E_t), & w_{b,t}&=(1-r_t)\widetilde w_{b,t},\\
+N_t&=N_{t-1}+Mg_t, & \rho_t&=1-\exp(-N_t/K),\\
+w_{e,t}&=(1-w_{b,t})\rho_t, & w_{s,t}&=(1-w_{b,t})(1-\rho_t).
+\end{align}
+Here $K=128$ is the target-evidence scale controlling how quickly the non-current weight shifts from source to target EMA; it is neither the class count nor batch size. These strict online experiments use EMA momentum $m=0.8$, without label-based tuning. Batch $t$ is predicted with $s_{e,t}$ accumulated only through batch $t-1$; afterward, $s_{e,t+1}=m s_{e,t}+(1-m)s_{b,t}$ is stored for batch $t+1$. Thus, no target label or future batch is used, and BN affine parameters remain fixed.
+
+\subsection{Minimal Balanced Memory Affine Probe}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳] Minimal Balanced Memory Affine Probe}\par
+% メモリリプレイは提案手法ではなく，BNアフィン更新に使うバッチ構成の影響だけを確認する補助プローブである。各バッチをまず更新前モデルで評価し，その後，(i) 現在バッチ，または(ii) 過去サンプルからモデル予測クラスが概ね均等になるように選んだリプレイバッチのいずれかを用いて，$\gamma$と$\beta$を1ステップ更新する。BN統計量の扱い，エントロピー損失，学習率，更新回数，オンライン順序は両条件でそろえる。
+% \end{quote}
+
+Memory replay is used only as an auxiliary probe, not as a proposed method. Each arriving batch is first evaluated with the pre-update model and then inserted into class-wise FIFO queues using argmax pseudo-labels. We compare a one-step update of $\gamma$ and $\beta$ using either (i) the current batch or (ii) an equally sized replay batch drawn approximately evenly from the pseudo-class queues. The Online Percentile BN-statistics rule, entropy loss, learning rate ($10^{-4}$), update count, and predict-then-adapt order are matched; only the update-batch composition differs, and the update affects batch $t+1$ onward.
+
+\section{Results}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳] Results}\par
+% 本節では四つの問いを検証する。第一に，収集プロトコルは異なる時系列ストリーム構造を生むか。第二に，時系列順序はWESADにおける現在バッチBNの性能低下を引き起こすか。第三に，ストリーム構造によって有効なTTA戦略は変わるか。第四に，BN統計量制御または更新バッチ調整によって観測結果を説明・緩和できるか。5.1節はストリーム構造を直接定量化し，5.2節はWESAD内の診断的対照を示す。5.3節のデータセット横断結果は関連的証拠として扱い，5.4節で補助分析を整理する。
+% \end{quote}
+
+This section asks four questions: whether collection protocols produce different chronological stream structures; whether ordering causes current-batch BN degradation on WESAD; whether the effective TTA strategy changes with stream structure; and whether BN-statistics control or update-batch adjustment explains the observed behavior. Section 5.1 directly characterizes streams, Section 5.2 provides the within-WESAD diagnostic control, Section 5.3 presents associational cross-dataset evidence, and Section 5.4 organizes supporting analyses.
+
+\subsection{Protocol-Induced Stream Structure}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳] Protocol-Induced Stream Structure}\par
+% 本節では，三つの収集プロトコルが定量的に異なる時系列バッチ構造を生み出すかを検証する。表\ref{tab:stream_structure}に示すように，バッチサイズ64での単一クラスバッチ率はWESAD 3クラスで0.720であり，CASE arousal/valenceの0.131/0.095，EmoWear arousal/valenceの0.149/0.088より大幅に高い。WESADでは，被験者あたりの正解クラス遷移数は平均2回，同一クラス連続長は平均147.4 windowである。正解ラベルは事後分析と評価にのみ用い，適応には使用しない。したがってWESADは，現在バッチBN統計量が対象ユーザ全体ではなく局所的な感情状態を表しやすい，強いブロック構造を持つ。
+% \end{quote}
+
+This subsection tests whether the three protocols produce measurably different chronological batch structures. As shown in Table~\ref{tab:stream_structure}, the single-class batch ratio at batch size 64 is 0.720 for WESAD 3-class, compared with 0.131/0.095 for CASE arousal/valence and 0.149/0.088 for EmoWear arousal/valence. WESAD has only two ground-truth class transitions per subject on average and a mean same-class run length of 147.4 windows. Ground-truth labels are used only for post-hoc analysis and evaluation. Thus, WESAD is a strongly block-structured stream in which current-batch BN statistics are likely to represent a local affective state rather than the full target-user distribution.
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}{0.32\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/diagnostics/batch_composition_wesad_3class.pdf}
+\vspace{-3pt}
+\centerline{\scriptsize (a) WESAD 3-class}
+\end{minipage}
+\hfill
+\begin{minipage}{0.32\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/diagnostics/batch_composition_case_arousal.pdf}
+\vspace{-3pt}
+\centerline{\scriptsize (b) CASE arousal}
+\end{minipage}
+\hfill
+\begin{minipage}{0.32\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/diagnostics/batch_composition_emowear_arousal.pdf}
+\vspace{-3pt}
+\centerline{\scriptsize (c) EmoWear arousal}
+\end{minipage}
+\Description{Three heatmaps compare chronological online batch class composition. WESAD shows long contiguous single-class segments, whereas CASE arousal and EmoWear arousal show more mixed batch compositions.}
+\caption{Protocol-induced online batch composition across representative target streams. Each panel shows the class composition of chronological online test batches. WESAD exhibits long contiguous affective segments, with 72.0\% of chronological batches containing a single ground-truth class, whereas CASE and EmoWear show substantially lower single-class ratios (9--15\%; Table~\ref{tab:stream_structure}). Ground-truth labels are used only for post-hoc characterization and evaluation, never for adaptation.}
+\label{fig:batch_composition_overview}
+\end{figure*}
+
+\subsection{Order-Randomized Diagnostic Control on WESAD}
+\label{sec:order_randomized}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳] Order-Randomized Diagnostic Control on WESAD}\par
+% 本節では，WESADドメイン自体ではなく，時系列順序とそれが生むバッチ構成が現在バッチBNの性能低下を引き起こすかを検証する。順序ランダム化では，被験者，学習済みモデル，センサ構成，window集合，バッチサイズを固定し，提示順序のみを変更する。時系列順では単一クラスバッチ率が0.719，平均バッチラベルエントロピーが0.158であるのに対し，5つのshuffle seedの平均では0.000と0.982になる。NormとTentのmacro-F1は0.396から0.630へ改善する一方，Online Percentile BN Mixingは0.617から0.620への変化にとどまる。したがって，NormとTentの時系列順での低下は，WESAD一般ではなく，主として順序による局所的に均質なバッチ構造に起因する。
+% \end{quote}
+
+This subsection tests whether ordering and its induced batch composition, rather than the WESAD domain itself, cause current-batch BN degradation. Randomization fixes the subjects, trained checkpoints, sensor configuration, window set, and batch size, changing only presentation order. The chronological stream has a single-class ratio of 0.719 and mean batch label entropy of 0.158; averaged over five shuffled seeds, these become 0.000 and 0.982. Norm and Tent improve from 0.396 to 0.630 macro-F1, whereas Online Percentile BN Mixing changes only from 0.617 to 0.620. Therefore, their poor chronological performance is primarily attributable to locally homogeneous batches induced by ordering, not to the WESAD domain alone.
+
+\subsection{Protocol-Dependent Performance across Datasets}
+\label{sec:protocol_dependent}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳] Protocol-Dependent Performance across Datasets}\par
+% 本節では，プロトコルに関連するストリーム構造によって有効なTTA戦略が変わるかを検証する。表\ref{tab:all_methods}に示すように，WESAD 3クラスではOnline Percentile BN Mixingが0.617で，Sourceの0.528およびNorm/Tentの0.396を上回る。WESAD 2クラスでも同手法は0.743に達する。NormとTentがほぼ同一であることから，時系列順WESADでは小さなアフィン更新よりも現在バッチBN統計量の選択が主要因と考えられる。一方，単一クラス率が低いCASEではNorm/Tent/OFTTAがSourceの0.383--0.390から0.567--0.579へ改善し，現在バッチ正規化が有効である。EmoWearは全手法が0.500のuniform-random基準を下回るため，プロトコル効果ではなく分類器品質上の境界条件として扱う。したがって，強いブロック構造ではソースまたは履歴にアンカーした正規化が適し，より混合されたストリームでは現在バッチ正規化が有効になりうる。
+% \end{quote}
+
+This subsection tests whether the effective TTA strategy changes across protocol-associated stream structures. On WESAD 3-class, Online Percentile BN Mixing reaches 0.617, compared with 0.528 for Source and 0.396 for Norm and Tent; it also reaches 0.743 on WESAD 2-class. The near-identical Norm and Tent results indicate that current-batch BN-statistics selection, rather than the small affine update, is the dominant factor on chronological WESAD. In CASE, where single-class ratios are low, Norm, Tent, and OFTTA improve Source from 0.383--0.390 to 0.567--0.579, showing that current-batch normalization can be effective on mixed streams. EmoWear remains below the 0.500 uniform-random reference across methods and is treated as a classifier-quality boundary condition. Thus, source- or history-anchored normalization is preferable for strongly block-structured streams, whereas current-batch normalization can benefit more mixed streams.
+
+\begin{table*}[t]
+\centering
+\caption{Cross-dataset TTA results (macro-F1). Uniform random and majority-class baselines are computed from the empirical evaluation-label distribution of each task. CASE and EmoWear use the initial-window-normalized reruns. EmoWear scores remain below the uniform-random reference, so they are treated as a classifier-quality boundary condition rather than as evidence of protocol effects. Online Percentile BN Mixing denotes the standard implementation with parameter-free percentile smoothing. Bold indicates the best score or scores within 0.001 of the best in each column using the displayed three-decimal values.}
+\label{tab:all_methods}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Method & WESAD 3c & WESAD 2c & CASE Aro. & CASE Val. & EmoWear Aro. & EmoWear Val. \\
+\midrule
+Uniform random & 0.316 & 0.479 & 0.500 & 0.498 & 0.500 & 0.500 \\
+Majority class & 0.231 & 0.412 & 0.339 & 0.358 & 0.342 & 0.337 \\
+\midrule
+Source & 0.528 & 0.674 & 0.390 & 0.383 & 0.450 & 0.468 \\
+Norm & 0.396 & 0.606 & 0.573 & \textbf{0.567} & \textbf{0.484} & \textbf{0.477} \\
+Tent & 0.396 & 0.606 & 0.573 & \textbf{0.567} & \textbf{0.484} & \textbf{0.477} \\
+OFTTA & 0.450 & 0.565 & \textbf{0.579} & 0.565 & 0.482 & \textbf{0.478} \\
+TEMA & 0.563 & 0.706 & 0.425 & 0.397 & 0.450 & 0.467 \\
+DUA & 0.552 & 0.706 & 0.423 & 0.395 & 0.449 & 0.467 \\
+NOTE & 0.401 & 0.611 & 0.571 & 0.564 & \textbf{0.484} & \textbf{0.477} \\
+DELTA & 0.406 & 0.672 & 0.525 & 0.546 & 0.470 & 0.475 \\
+Online Percentile BN Mixing & \textbf{0.617} & \textbf{0.743} & 0.467 & 0.453 & 0.476 & 0.472 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳] NormとTentの分解}\par
+% 全タスクでTentからNormを引いた平均macro-F1差は0.0004未満であり，対応ありWilcoxon検定の$p$値はいずれも0.17を上回る。したがって，本設定ではTentのBNアフィン更新による追加効果は小さく，支配的な要因は現在バッチBN統計量の計算と利用方法である。
+% \end{quote}
+
+Across all tasks, mean Tent-minus-Norm macro-F1 differences are below 0.0004 and paired Wilcoxon $p$-values exceed 0.17. Thus, Tent's BN-affine update adds little in this setting; the dominant design choice is how current-batch BN statistics are computed and used.
+
+\subsection{Diagnostic Analyses}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳] Diagnostic Analyses}\par
+% 本節では，WESADにおける改善がBN統計量の保持によって説明できるか，動的混合が単純な固定重みと異なるか，バッチサイズおよびリプレイによる調整が結果を変えるかを検証する。
+% \end{quote}
+
+This subsection tests whether retaining BN statistics explains the WESAD improvement, whether dynamic mixing differs from a fixed mixture, and whether batch size or replay-based adjustment changes the result.
+
+\paragraph{BN-statistics mixing.}
+% \begin{quote}
+% \noindent\textbf{[日本語訳]}\par
+% Online Percentile BN MixingはWESAD 3クラスで0.617，2クラスで0.743のmacro-F1に達する。3クラスでのSourceからの改善量0.088は，被験者単位の対応ありWilcoxon検定で有意である（$p=0.030$）。一方，CASEではNormを下回り，EmoWearでは意味のある回復を示さない。したがって，ソースおよび過去対象統計量の保持はWESADのようなブロック構造では有用だが，普遍的に優れた戦略ではない。
+% \end{quote}
+
+Online Percentile BN Mixing reaches 0.617 macro-F1 on WESAD 3-class and 0.743 on WESAD 2-class. Its 3-class gain of 0.088 over Source is significant in a paired subject-level Wilcoxon test ($p=0.030$). It is lower than Norm on CASE and provides no meaningful recovery on EmoWear. Retaining source and past-target statistics is therefore useful for WESAD-like block streams, but is not universally preferable.
+
+\paragraph{Gate and batch-size diagnostics.}
+% \begin{quote}
+% \noindent\textbf{[日本語訳]}\par
+% 表\ref{tab:gate_ablation}では，動的実行時の平均比$(w_s,w_e,w_b)=(0.564,0.304,0.132)$に完全固定するとmacro-F1が0.6169から0.5753へ低下し，静的な平均混合では動的結果を再現できない。固定$w_b=0.13$条件は0.6224だが，ソースとEMAの配分も変わるためgate単独の対照ではない。さらに，バッチサイズ8から128で単一クラスバッチ率は0.969から0.500へ低下するが，macro-F1は0.524，0.566，0.616，0.617，0.578と非単調である。バッチサイズはBN推定安定性とEMA更新回数も変えるため，補助的な証拠として扱う。以上から，固定平均より動的スケジュールが重要だが，多様性gate単独が改善原因とは結論づけない。
+% \end{quote}
+
+Fixing the complete mixture to the dynamic-run mean $(w_s,w_e,w_b)=(0.564,0.304,0.132)$ reduces macro-F1 from 0.6169 to 0.5753 (Table~\ref{tab:gate_ablation}), so a static mean mixture does not reproduce the dynamic result. The fixed-$w_b=0.13$ condition reaches 0.6224 but also changes the source/EMA allocation and is not a gate-only control. Across batch sizes $\{8,16,32,64,128\}$, the single-class ratio decreases from 0.969 to 0.500, while macro-F1 changes non-monotonically as $\{0.524,0.566,0.616,0.617,0.578\}$. Because batch size also changes BN-estimation stability and the number of EMA updates, this is supporting rather than controlled evidence. Dynamic scheduling matters relative to a fixed mean, but the diversity gate alone is not established as the cause.
+
+\begin{table}[t]
+\centering
+\caption{WESAD 3-class gate ablation. The fixed-$w_b$ condition also changes the EMA evidence schedule and is not mean-matched.}
+\label{tab:gate_ablation}
+\scriptsize
+\begin{tabularx}{\columnwidth}{Xr}
+\toprule
+Condition & Macro-F1 \\
+\midrule
+Dynamic Online Percentile BN Mixing & 0.6169 \\
+Fixed $w_b=0.13$, gate-free EMA evidence & 0.6224 \\
+Mean-matched fixed $(w_s,w_e,w_b)$ & 0.5753 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Memory replay probe.}
+% \begin{quote}
+% \noindent\textbf{[日本語訳]}\par
+% バランス化リプレイは更新バッチの疑似クラス構成を変えるが，現在バッチ更新とのmacro-F1差はほぼゼロである。学習率を$2\times10^{-3}$まで上げてもreplay-minus-current差は最大約$+0.001$で，有意ではない。したがって，対応する1ステップBNアフィン更新では，更新バッチの疑似クラス均衡化だけでは性能改善に不十分である。
+% \end{quote}
+
+Balanced replay changes the pseudo-class composition of update batches, but its macro-F1 difference from current-batch updating is essentially zero. Even at learning rate $2\times10^{-3}$, the replay-minus-current difference is at most about $+0.001$ and is not significant. Thus, pseudo-class balancing alone is insufficient under the matched one-step BN-affine update setting.
+
+\section{Discussion}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳] Discussion}\par
+% 本節では，収集プロトコルが生むストリーム構造とTTA性能の関係を解釈し，今後の研究・実システムへの具体的な指針と適用条件を示す。
+% \end{quote}
+
+This section interprets the relationship between protocol-induced stream structure and TTA performance, then states practical recommendations and their scope.
+
+\subsection{Protocol-Induced Stream Structure and Adaptation}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳] Protocol-Induced Stream Structure and Adaptation}\par
+% 主要な知見は，BNベースTTAの有効性が収集プロトコルによって生じるストリーム構造と関連することである。WESADでは72.0\%の時系列順バッチが単一クラスであり，現在バッチ正規化は性能を低下させる一方，ソースおよび過去対象統計量を保持する混合が有用であった。WESAD内の順序ランダム化では，ドメイン，モデル，window集合，バッチサイズを固定したままNorm/Tentが0.396から0.630へ改善したため，この低下は時系列順序と局所的なバッチ構成に起因すると解釈できる。CASEでは現在バッチ正規化が0.383--0.390から0.567--0.579へ回復し，混合されたバッチでは逆の選択が有効であった。EmoWearは全手法がチャンスレベル付近であり，TTAを論じる前に分類器品質を確認すべきことを示す。
+% \end{quote}
+
+The main finding is that BN-based TTA effectiveness is associated with collection-protocol-induced stream structure. In WESAD, 72.0\% of chronological batches are single-class; current-batch normalization is harmful, whereas retaining source and past-target statistics is useful. Because within-WESAD randomization improves Norm/Tent from 0.396 to 0.630 while fixing the domain, model, window set, and batch size, the degradation can be attributed to ordering and locally homogeneous batches. In CASE, current-batch normalization instead recovers macro-F1 from 0.383--0.390 to 0.567--0.579, showing that a different choice is effective on mixed batches. EmoWear remains near chance, demonstrating that classifier quality must be checked before drawing TTA conclusions.
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳]}\par
+% ただし，WESAD，CASE，EmoWear間ではタスク，センサ，ラベル定義，前処理，分類器品質も異なるため，データセット横断比較は因果ではなく関連的である。本論文の因果的解釈はWESAD内の順序ランダム化に限定される。また，Online Percentile BN Mixingとmemory replayは新規アルゴリズムとしてではなく，BN統計量選択と更新バッチ構成を分析するための手段として位置づける。
+% \end{quote}
+
+Cross-dataset comparisons remain associational because WESAD, CASE, and EmoWear also differ in task, sensors, labels, preprocessing, and classifier quality. The causal interpretation is limited to the within-WESAD order-randomization control. Online Percentile BN Mixing and memory replay are used to analyze BN-statistics selection and update-batch composition, not claimed as new general-purpose algorithms.
+
+\subsection{Recommendations for Evaluation and Deployment}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳] Recommendations for Evaluation and Deployment}\par
+% 本研究の結果から，今後のonline TTA研究およびウェアラブルシステム設計に対して，以下を推奨する。
+% \begin{enumerate}[leftmargin=*]
+% \item \textbf{主要評価では時系列順を保持する。} ランダム化評価は診断的対照として用いることができるが，実際の到着順を用いる評価の代替にはしない。
+% \item \textbf{適応性能とともに対象ストリーム統計を報告する。} window・バッチ設定，単一クラスバッチ率，クラス遷移数，同一クラス連続長を少なくとも報告し，必要に応じてバッチラベルエントロピーを加える。これらのラベル統計は事後分析にのみ用いる。
+% \item \textbf{ストリーム構造に応じて手法を選択する。} 長い均質区間を持つストリームでは現在バッチBNのみに依存せず，ソースまたは蓄積対象統計量を保持する。より混合されたストリームでは現在バッチ正規化が迅速な適応に有効となりうる。
+% \item \textbf{ベース分類器の有効性を確認する。} Sourceと適応後モデルがチャンスレベル付近の場合，プロトコルやTTA手法の差を解釈する前に，表現，ラベル，前処理，ソース学習を再検討する。
+% \end{enumerate}
+% \end{quote}
+
+Based on the results, we recommend the following practices.
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Preserve chronological order in the primary evaluation.} Randomization is useful as a diagnostic control, but should not replace evaluation in the actual arrival order.
+\item \textbf{Report target-stream statistics with adaptation performance.} At minimum, report window and batch settings, the single-class batch ratio, class-transition count, and same-class run length; batch label entropy may also be informative. Label-based statistics are for post-hoc analysis only.
+\item \textbf{Select the strategy according to stream structure.} For long homogeneous runs, do not rely exclusively on current-batch BN; retain source or accumulated target statistics. For mixed streams, current-batch normalization may enable rapid adaptation.
+\item \textbf{Verify base-model viability.} When Source and adapted models remain near chance, re-examine representation, labels, preprocessing, and source training before attributing differences to protocol or TTA.
+\end{enumerate}
+
+These recommendations apply most directly to BN-based online TTA. Their generality to other normalization layers, architectures, and naturalistic long-term deployments requires further study.
+
+\subsection{Limitations}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳] Limitations}\par
+% 本研究には以下の限界がある。WESADは15名で，特定のTSSTプロトコルと胸部センサ構成に依存する。CASEとEmoWearはタスク・ラベル設計が異なるため，絶対性能を直接比較できない。被験者別正規化は初期未ラベル区間のみでfitしたが，校正長とデータセット固有前処理が異なり，CASEのウィンザー化閾値は記録単位で算出する。gate ablationは固定平均混合との差を示すが，gateとEMA scheduleを完全には分離しない。多様性の高い予測が信頼できる統計量を意味するという仮定は誤分類時に成立しない可能性がある。EmoWearのnear-chance結果から，プロトコル分析は有効な分類器を前提とする。完全な有意性検定，信頼区間，複数seed報告は今後の課題である。
+% \end{quote}
+
+This study has several limitations. WESAD contains only 15 subjects and depends on its TSST protocol and chest-sensor configuration. CASE and EmoWear use different tasks and label definitions, preventing direct comparison of absolute scores. Subject-wise normalization uses only an initial unlabeled segment, but calibration lengths and dataset-specific preprocessing differ; CASE winsorization thresholds are estimated per recording. The gate ablation distinguishes dynamic mixing from a fixed mean but does not fully separate the gate from the EMA schedule, and prediction diversity may be unreliable under severe misclassification. The near-chance EmoWear results show that protocol analysis presumes a viable classifier. Full significance testing, confidence intervals, and multi-seed reporting remain future work.
+
+\section{Conclusion}
+
+% \begin{quote}
+% \noindent\textbf{[日本語訳] Conclusion}\par
+% 本研究では，収集プロトコルが生み出す対象ストリーム構造の観点から，ウェアラブル感情認識におけるBNベースTTAを分析した。WESADでは時系列順バッチの72.0\%が単一クラスであり，NormとTentは0.396に低下するが，順序ランダム化により0.630へ改善したことから，時系列バッチ構造が性能低下の主要因であることを示した。一方，より混合されたCASEでは現在バッチ正規化が有効であり，EmoWearは分類器品質上の境界条件となった。したがって，今後のonline TTA研究では，主要評価で時系列順を保持し，単一クラスバッチ率，クラス遷移数，同一クラス連続長などを報告し，ベース分類器の有効性を確認した上でストリーム構造に応じた正規化戦略を選択すべきである。強いブロック構造では現在バッチBNのみに依存せず，混合されたストリームでは現在バッチ正規化を選択肢とすることが，実世界のウェルビーイング支援に向けた信頼性の高い評価・設計につながる。
+% \end{quote}
+
+We analyzed BN-based TTA for wearable emotion recognition from the perspective of collection-protocol-induced target-stream structure. In WESAD, 72.0\% of chronological batches are single-class; Norm and Tent fall to 0.396 macro-F1 but improve to 0.630 after order randomization, identifying chronological batch structure as a major cause of degradation. Current-batch normalization is effective on the more mixed CASE streams, while EmoWear provides a classifier-quality boundary condition. Future online-TTA studies should therefore preserve chronological order, report statistics such as the single-class batch ratio, class transitions, and same-class run length, verify base-model viability, and select normalization according to stream structure. Avoiding exclusive reliance on current-batch BN for strongly block-structured streams, while considering it for mixed streams, provides a practical basis for reliable wearable well-being systems.
+
+\balance
+\clearpage
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

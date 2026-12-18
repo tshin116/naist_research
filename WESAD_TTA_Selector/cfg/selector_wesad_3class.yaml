@@ -1,0 +1,49 @@
+# Independent WESAD 3-class selector experiment.
+dataset_dir: ../self_learning_wesad/WESAD
+processed_dir: ../WESAD_TTA/data/wesad/processed_3class
+label_mode: 3class
+num_classes: 3
+num_channels: 8
+window_seconds: 5
+sampling_rate: 700
+window_size: 3500
+calibration_windows: 60
+use_processed: true
+subjects: null
+batch_size: 64
+num_workers: 0
+seed: 42
+device: auto
+
+# A-only source model.
+source_epochs: 20
+source_lr: 0.0005
+
+# State-conditioned subject-discriminative projector P.
+projection_dim: 16
+projector_hidden_dim: 32
+projector_epochs: 20
+projector_lr: 0.001
+projector_batch_size: 64
+projector_holdout_ratio: 0.2
+
+# B-only selector meta-training.
+selector_hidden_dim: 32
+selector_epochs: 30
+selector_lr: 0.001
+selector_support_size: 32
+selector_query_size: 32
+selector_query_gap: 0
+selector_history_size: 256
+selector_history_warmup: 1
+selector_scale_floor: 0.001
+selector_inner_lr: 0.0001
+selector_balance_weight: 0.1
+
+# C online update and controlled methods.
+online_inner_lr: 0.0001
+online_selection_fraction: 0.5
+online_warmup_batches: 0
+selection_tie_break: lower_index
+selector_subject_rule: next_subject
+max_windows_per_subject: null

@@ -1,0 +1,51 @@
+先生へのご返答案：固定 current-BN 重み sweep の結果
+
+ご指摘の通り、以前の mean-matched fixed mixture は、(w_s, w_e, w_b) を同時に固定していたため、direct current-batch weight の gate と、source から EMA への移行スケジュールを同時に止めていました。また、その平均値自体も動的手法の結果から得た post-hoc な値でした。この条件だけでは、「gate が決める current-batch の関与度が必要か」という問いを切り分けられないと判断しました。
+
+そこで、新しい比較では w_b のみを固定し、source/EMA 側の蓄積則は動的手法と完全に揃えました。全条件で
+
+  N_t = N_{t-1} + M g_t,
+  rho_t = 1 - exp(-N_t / 128)
+
+を維持し、固定条件では
+
+  w_b,t = c,
+  w_e,t = (1-c) rho_t,
+  w_s,t = (1-c)(1-rho_t)
+
+のみとしています。従って、固定 sweep は source-to-EMA の証拠蓄積を止めず、direct current-batch statistics の重みだけを c in {0, 0.2, 0.4, 0.6, 0.8, 1.0} に凍結する比較です。動的条件では w_b,t = (1-r_t) g_t q_t です。全条件で同一 checkpoint、対象被験者、window 順序、batch size、rho_k=128、EMA momentum=0.8、勾配更新なし、memory なしに揃えました。
+
+WESAD 3-class chronological LOSO の結果は、Dynamic=0.6169、固定 c=0.0 が0.6094、c=0.2 が0.6169、c=0.4 が0.5837、c=0.6 が0.5245、c=0.8 が0.4424、c=1.0 が0.4015でした。Dynamic と固定 c=0.2 の subject-wise paired Wilcoxon 検定は p=0.9341 であり、Dynamic が固定低重みを上回る証拠は得られませんでした。一方、c>=0.6 では大きく低下しました（Holm 補正後も c=0.6, 0.8, 1.0 は有意）。したがって、WESAD では「current-batch BN 統計を強く使わないこと」は支持されますが、direct w_b を diversity/percentile で動的に変えること自体の追加的有効性は、現時点では支持されません。
+
+同じ direct-weight sweep を他データセットでも確認しました。CASE arousal では Dynamic=0.4668 に対し c=1.0 が0.5708、CASE valence では Dynamic=0.4530 に対し c=1.0 が0.5649でした。両 CASE task では高い current-batch 重みが有利でした。EmoWear arousal/valence ではいずれの c も Dynamic と有意差がなく、Macro-F1 は概ね0.47--0.48に留まりました。よって、最適な静的 c はデータセット横断で普遍ではなく、WESAD は低 current reliance、CASE は高 current reliance を好みます。Dynamic policy がこのデータセット依存性を自動的に解消した、とは主張できません。
+
+さらに、WESAD の batch size 8/16/32/64/128 と、順序ランダム化した diagnostic control（5 shuffle seeds）でも、Dynamic と固定 c=0.2 の差は有意ではありませんでした。shuffle 5-seed の subject-wise seed average は Dynamic=0.6204、fixed c=0.2=0.6147（p=0.2524）です。
+
+以上から、論文では「diversity gate が有効な性能機構である」とは主張せず、以下のように位置付けるのが妥当と考えます。
+
+  - WESAD の block-structured stream では、過度な current-batch BN 統計への依存が有害であり、source/EMA への anchoring が重要である。
+  - CASE では高い current-batch reliance が有利であり、望ましい BN 統計の選択は stream/protocol に依存する。
+  - Online Percentile BN Mixing は、この依存性を診断するための label-free dynamic mixer として扱う。
+  - 本 sweep 単独から、direct diversity-gated w_b scheduling の追加利益、あるいは diversity gate 単独の因果効果は結論づけない。
+
+固定 c のうち最良値を選んで Dynamic と比較することは、対象ストリーム全体の結果を見た oracle 的な post-hoc 比較です。そのため「固定 c=0.2 が普遍的に最適」とは述べません。ただし、固定候補との比較は、単純な静的方策で十分かという問いに対する上限的な診断になります。
+
+添付・参照候補図：
+
+1. WESAD の direct current-weight sweep
+   figures/diagnostics/wesad_fixed_current_weight_sweep.png
+   （PDF: figures/diagnostics/wesad_fixed_current_weight_sweep.pdf）
+
+2. WESAD / CASE / EmoWear の横断 sweep
+   figures/diagnostics/fixed_current_weight_sweep_cross_dataset.png
+   （PDF: figures/diagnostics/fixed_current_weight_sweep_cross_dataset.pdf）
+
+3. WESAD の batch size・shuffle 条件における Dynamic vs fixed c=0.2
+   figures/diagnostics/wesad_dynamic_vs_fixed_wb020_conditions.png
+   （PDF: figures/diagnostics/wesad_dynamic_vs_fixed_wb020_conditions.pdf）
+
+集計根拠：
+  results/diagnostics/wesad_fixed_current_weight_sweep.csv
+  results/diagnostics/fixed_current_weight_sweep_cross_dataset.csv
+  docs/wesad_fixed_current_weight_sweep_260716.md
+  docs/fixed_current_weight_sweep_cross_dataset_260716.md
